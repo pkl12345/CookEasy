@@ -20,6 +20,7 @@ import {
 } from "@/components/ui";
 import { colors, radius, spacing, typography } from "@/constants/theme";
 import { useApp } from "@/contexts/AppContext";
+import { localizeLabel } from "@/lib/locale";
 
 export function AICookingScreen() {
   const router = useRouter();
@@ -37,20 +38,26 @@ export function AICookingScreen() {
   const [specialRequirements, setSpecialRequirements] = useState("");
 
   const addIngredient = (name: string) => {
-    const normalizedName = name.trim();
-
-    if (!normalizedName) return;
-
-    const exists = ingredients.some(
-      (item) => item.name.toLowerCase() === normalizedName.toLowerCase()
+    const existingNames = new Set(
+      ingredients.map((item) => item.name.trim().toLocaleLowerCase("vi-VN")),
     );
+    const additions = name
+      .split(/[,;\n]+/)
+      .map((item) => item.trim())
+      .filter((item) => {
+        const key = item.toLocaleLowerCase("vi-VN");
+        if (!key || existingNames.has(key)) return false;
+        existingNames.add(key);
+        return true;
+      })
+      .map((item, index) => ({
+        id: `manual-${Date.now()}-${index}`,
+        name: item,
+      }));
 
-    if (exists) return;
-
-    setIngredients([
-      ...ingredients,
-      { id: `manual-${Date.now()}`, name: normalizedName },
-    ]);
+    if (additions.length > 0) {
+      setIngredients([...ingredients, ...additions]);
+    }
   };
 
   const removeIngredient = (id: string) => {
@@ -83,9 +90,9 @@ export function AICookingScreen() {
         </View>
 
         <View style={styles.headingCopy}>
-          <Text style={styles.title}>AI Cooking Assistant</Text>
+          <Text style={styles.title}>Trợ lý nấu ăn AI</Text>
           <Text style={styles.description}>
-            Let’s create something delicious.
+            Cùng tạo nên những món ăn thật ngon nhé.
           </Text>
         </View>
       </View>
@@ -93,13 +100,13 @@ export function AICookingScreen() {
       <View style={styles.tip}>
         <Ionicons name="bulb-outline" size={20} color={colors.warning} />
         <Text style={styles.tipText}>
-          Add what you have. You’ll review everything before a recipe is generated.
+          Thêm những nguyên liệu bạn đang có. Bạn sẽ xem lại trước khi tạo công thức.
         </Text>
       </View>
 
       {/* Ingredients */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Your ingredients</Text>
+        <Text style={styles.sectionTitle}>Nguyên liệu của bạn</Text>
 
         <IngredientInput onAdd={addIngredient} />
 
@@ -115,7 +122,7 @@ export function AICookingScreen() {
           </View>
         ) : (
           <Text style={styles.helper}>
-            Add ingredients manually or scan them with your camera.
+            Thêm nguyên liệu thủ công hoặc dùng máy ảnh để quét.
           </Text>
         )}
       </View>
@@ -123,7 +130,7 @@ export function AICookingScreen() {
       {/* Ingredient scanning */}
       <View style={styles.scanActions}>
         <SecondaryButton
-          title="Take Photo"
+          title="Chụp ảnh"
           icon="camera-outline"
           onPress={() =>
             router.push({
@@ -135,7 +142,7 @@ export function AICookingScreen() {
         />
 
         <SecondaryButton
-          title="Gallery"
+          title="Thư viện ảnh"
           icon="images-outline"
           onPress={() =>
             router.push({
@@ -149,14 +156,14 @@ export function AICookingScreen() {
 
       {/* Existing preferences */}
       <PreferenceRow
-        title="Cuisine"
+        title="Ẩm thực"
         items={["Any cuisine", "Vietnamese", "Italian", "Asian", "Mexican"]}
         selected={cuisine}
         onSelect={setCuisine}
       />
 
       <PreferenceRow
-        title="Dietary preferences"
+        title="Chế độ ăn"
         items={["No restrictions", "Vegetarian", "High protein"]}
         selected={diet}
         onSelect={setDiet}
@@ -170,10 +177,10 @@ export function AICookingScreen() {
             size={20}
             color={colors.primaryDark}
           />
-          <Text style={styles.sectionTitle}>Vietnamese taste</Text>
+          <Text style={styles.sectionTitle}>Khẩu vị Việt</Text>
         </View>
 
-        <Text style={styles.fieldLabel}>Regional preference</Text>
+        <Text style={styles.fieldLabel}>Vùng miền yêu thích</Text>
 
         <PreferenceRow
           title=""
@@ -188,7 +195,7 @@ export function AICookingScreen() {
         />
 
         <Text style={styles.helper}>
-          Choose the regional flavor you prefer.
+          Chọn hương vị vùng miền bạn yêu thích.
         </Text>
       </View>
 
@@ -200,25 +207,25 @@ export function AICookingScreen() {
             size={20}
             color={colors.primaryDark}
           />
-          <Text style={styles.sectionTitle}>Taste preferences</Text>
+          <Text style={styles.sectionTitle}>Khẩu vị</Text>
         </View>
 
         <PreferenceRow
-          title="Spiciness"
+          title="Độ cay"
           items={["No spicy", "Mild", "Medium", "Spicy"]}
           selected={spiciness}
           onSelect={setSpiciness}
         />
 
         <PreferenceRow
-          title="Saltiness"
+          title="Độ mặn"
           items={["Low", "Medium", "High"]}
           selected={saltiness}
           onSelect={setSaltiness}
         />
 
         <PreferenceRow
-          title="Sweetness"
+          title="Độ ngọt"
           items={["Low", "Medium", "High"]}
           selected={sweetness}
           onSelect={setSweetness}
@@ -227,7 +234,7 @@ export function AICookingScreen() {
 
       {/* Servings */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Servings</Text>
+        <Text style={styles.sectionTitle}>Số khẩu phần</Text>
 
         <View style={styles.counter}>
           <Pressable
@@ -250,7 +257,7 @@ export function AICookingScreen() {
 
       {/* Cooking time */}
       <PreferenceRow
-        title="Maximum cooking time"
+        title="Thời gian nấu tối đa"
         items={["20 min", "30 min", "45 min", "60 min"]}
         selected={time}
         onSelect={setTime}
@@ -258,7 +265,7 @@ export function AICookingScreen() {
 
       {/* Difficulty */}
       <PreferenceRow
-        title="Difficulty"
+        title="Độ khó"
         items={["Easy", "Medium", "Any level"]}
         selected={difficulty}
         onSelect={setDifficulty}
@@ -272,18 +279,18 @@ export function AICookingScreen() {
             size={20}
             color={colors.primaryDark}
           />
-          <Text style={styles.sectionTitle}>Special requirements</Text>
+          <Text style={styles.sectionTitle}>Yêu cầu đặc biệt</Text>
         </View>
 
         <Text style={styles.helper}>
-          Tell AI about your dietary needs, allergies or other requirements.
+          Cho AI biết chế độ ăn, dị ứng hoặc những yêu cầu khác của bạn.
         </Text>
 
         <TextInput
           value={specialRequirements}
           onChangeText={setSpecialRequirements}
           placeholder={
-            "Example:\n- Suitable for people with diabetes\n- Heart-friendly meals\n- No added sugar\n- Avoid peanuts and seafood"
+            "Ví dụ:\n- Phù hợp với người mắc bệnh tiểu đường\n- Món ăn tốt cho tim mạch\n- Không thêm đường\n- Tránh đậu phộng và hải sản"
           }
           placeholderTextColor={colors.hint}
           multiline
@@ -303,14 +310,14 @@ export function AICookingScreen() {
             color={colors.info}
           />
           <Text style={styles.noticeText}>
-            AI suggestions are for meal planning only and do not replace
-            professional medical or nutritional advice.
+            Gợi ý của AI chỉ nhằm hỗ trợ lên thực đơn, không thay thế tư vấn
+            y tế hoặc dinh dưỡng từ chuyên gia.
           </Text>
         </View>
       </View>
 
       <PrimaryButton
-        title="Generate Recipes"
+        title="Tạo công thức"
         icon="sparkles"
         disabled={!ingredients.length}
         onPress={generateRecipes}
@@ -342,7 +349,7 @@ function PreferenceRow({
         {items.map((item) => (
           <FilterChip
             key={item}
-            label={item}
+            label={localizeLabel(item)}
             selected={selected === item}
             onPress={() => onSelect(item)}
           />

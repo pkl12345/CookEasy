@@ -36,11 +36,11 @@ export default function TabLayout() {
         },
       })}
     >
-      <Tabs.Screen name="home" options={{ title: "Home" }} />
-      <Tabs.Screen name="discover" options={{ title: "Discover" }} />
-      <Tabs.Screen name="ai-cooking" options={{ title: "AI Cooking" }} />
-      <Tabs.Screen name="favorites" options={{ title: "Favorites" }} />
-      <Tabs.Screen name="profile" options={{ title: "Profile" }} />
+      <Tabs.Screen name="home" options={{ title: "Trang chủ" }} />
+      <Tabs.Screen name="discover" options={{ title: "Khám phá" }} />
+      <Tabs.Screen name="ai-cooking" options={{ title: "Nấu ăn AI" }} />
+      <Tabs.Screen name="favorites" options={{ title: "Yêu thích" }} />
+      <Tabs.Screen name="profile" options={{ title: "Cá nhân" }} />
     </Tabs>
   );
 }

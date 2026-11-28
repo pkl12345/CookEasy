@@ -1,5 +1,8 @@
 import { recipes } from "@/data/mockData";
-import { AIRecipeService, IngredientRecognitionService, RecipeService } from "./contracts";
+import {
+  IngredientRecognitionService,
+  RecipeService,
+} from "./contracts";
 
 export const mockRecipeService: RecipeService = {
   async list() {
@@ -23,16 +26,9 @@ export const mockIngredientRecognitionService: IngredientRecognitionService = {
   async recognize() {
     await new Promise((resolve) => setTimeout(resolve, 900));
     return [
-      { id: "scan-1", name: "Tomatoes", quantity: 4, unit: "pieces", confidence: 0.96 },
-      { id: "scan-2", name: "Baby spinach", quantity: 2, unit: "cups", confidence: 0.91 },
-      { id: "scan-3", name: "Parmesan", quantity: 120, unit: "g", confidence: 0.84 },
+      { id: "scan-1", name: "Cà chua", quantity: 4, unit: "quả", confidence: 0.96 },
+      { id: "scan-2", name: "Rau chân vịt non", quantity: 2, unit: "cốc", confidence: 0.91 },
+      { id: "scan-3", name: "Phô mai parmesan", quantity: 120, unit: "g", confidence: 0.84 },
     ];
-  },
-};
-
-export const mockAIRecipeService: AIRecipeService = {
-  async generate() {
-    await new Promise((resolve) => setTimeout(resolve, 650));
-    return recipes.slice(0, 3);
   },
 };

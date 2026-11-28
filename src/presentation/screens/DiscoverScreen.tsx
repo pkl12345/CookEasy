@@ -19,6 +19,7 @@ import {
 
 import { colors, spacing, typography } from "@/constants/theme";
 import { useApp } from "@/contexts/AppContext";
+import { localizeLabel } from "@/lib/locale";
 import {
   getCategories,
   getRecipes,
@@ -73,7 +74,7 @@ export function DiscoverScreen() {
           setError(
             err instanceof Error
               ? err.message
-              : "Unable to load recipes."
+              : "Không thể tải công thức."
           );
         } finally {
           if (active) {
@@ -135,9 +136,9 @@ export function DiscoverScreen() {
   return (
     <Screen>
       <View style={styles.heading}>
-        <Text style={styles.title}>Discover</Text>
+        <Text style={styles.title}>Khám phá</Text>
         <Text style={styles.description}>
-          Find a new favorite for any moment.
+          Tìm món ăn yêu thích cho mọi dịp.
         </Text>
       </View>
 
@@ -149,7 +150,7 @@ export function DiscoverScreen() {
 
       {!query ? (
         <View style={styles.suggestions}>
-          <Text style={styles.label}>Popular searches</Text>
+          <Text style={styles.label}>Tìm kiếm phổ biến</Text>
 
           <ScrollView
             horizontal
@@ -157,10 +158,10 @@ export function DiscoverScreen() {
             contentContainerStyle={styles.chips}
           >
             {[
-              "Pasta",
-              "High protein",
-              "Tomatoes",
-              "Vegetarian",
+              "Mì Ý",
+              "Húng quế",
+              "Cà chua",
+              "Khoai lang",
             ].map((item) => (
               <FilterChip
                 key={item}
@@ -178,7 +179,7 @@ export function DiscoverScreen() {
         contentContainerStyle={styles.chips}
       >
         <FilterChip
-          label="All"
+          label="Tất cả"
           selected={category === "All"}
           onPress={() => setCategory("All")}
         />
@@ -186,7 +187,7 @@ export function DiscoverScreen() {
         {categories.map((item) => (
           <FilterChip
             key={item.id}
-            label={item.name}
+            label={localizeLabel(item.name)}
             selected={category === item.name}
             onPress={() => setCategory(item.name)}
           />
@@ -194,20 +195,20 @@ export function DiscoverScreen() {
       </ScrollView>
 
       <Text style={styles.results}>
-        {loading ? "Loading recipes..." : `${filtered.length} recipes`}
+        {loading ? "Đang tải công thức..." : `${filtered.length} công thức`}
       </Text>
 
       {loading ? (
         <View style={styles.loading}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.description}>
-            Finding delicious recipes...
+            Đang tìm những món ngon dành cho bạn...
           </Text>
         </View>
       ) : error ? (
         <View style={styles.empty}>
           <Text style={styles.emptyTitle}>
-            Unable to load recipes
+            Không thể tải công thức
           </Text>
           <Text style={styles.description}>{error}</Text>
         </View>
@@ -226,15 +227,15 @@ export function DiscoverScreen() {
           {!filtered.length ? (
             <View style={styles.empty}>
               <Text style={styles.emptyTitle}>
-                No recipes found
+                Không tìm thấy công thức
               </Text>
 
               <Text style={styles.description}>
-                Try a different ingredient or clear your filters.
+                Thử nguyên liệu khác hoặc xóa bộ lọc.
               </Text>
 
               <FilterChip
-                label="Clear filters"
+                label="Xóa bộ lọc"
                 onPress={clearFilters}
               />
             </View>
@@ -245,17 +246,17 @@ export function DiscoverScreen() {
       <BottomSheet
         visible={filtersOpen}
         onClose={() => setFiltersOpen(false)}
-        title="Filter recipes"
+        title="Lọc công thức"
       >
         <FilterGroup
-          title="Cooking time"
+          title="Thời gian nấu"
           items={times}
           selected={time}
           onSelect={setTime}
         />
 
         <FilterGroup
-          title="Difficulty"
+          title="Độ khó"
           items={difficulties}
           selected={difficulty}
           onSelect={setDifficulty}
@@ -263,7 +264,7 @@ export function DiscoverScreen() {
 
         <View style={styles.filterActions}>
           <FilterChip
-            label="Clear filters"
+            label="Xóa bộ lọc"
             onPress={() => {
               setTime("Any time");
               setDifficulty("Any level");
@@ -295,7 +296,7 @@ function FilterGroup({
         {items.map((item) => (
           <FilterChip
             key={item}
-            label={item}
+            label={localizeLabel(item)}
             selected={selected === item}
             onPress={() => onSelect(item)}
           />

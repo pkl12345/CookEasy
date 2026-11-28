@@ -46,7 +46,7 @@ export function CommentsScreen() {
   // Load recipe và comments
   const loadData = useCallback(async () => {
     if (!recipeId) {
-      setError("Recipe not found.");
+      setError("Không tìm thấy công thức.");
       setLoading(false);
       return;
     }
@@ -61,7 +61,7 @@ export function CommentsScreen() {
       ]);
 
       if (recipeResult.error || !recipeResult.recipe) {
-        setError(recipeResult.error || "Recipe not found.");
+        setError(recipeResult.error || "Không tìm thấy công thức.");
         setRecipe(null);
         setComments([]);
         return;
@@ -75,7 +75,7 @@ export function CommentsScreen() {
         setComments(commentsResult.comments);
       }
     } catch {
-      setError("Unable to load comments. Please try again.");
+      setError("Không thể tải bình luận. Vui lòng thử lại.");
     } finally {
       setLoading(false);
     }
@@ -149,8 +149,8 @@ export function CommentsScreen() {
 
       if (result.error || !result.comment) {
         Alert.alert(
-          "Unable to post comment",
-          result.error || "Please try again.",
+          "Không thể đăng bình luận",
+          result.error || "Vui lòng thử lại.",
         );
         return;
       }
@@ -158,7 +158,7 @@ export function CommentsScreen() {
       setComments((current) => [result.comment!, ...current]);
       setContent("");
     } catch {
-      Alert.alert("Unable to post comment", "Please try again.");
+      Alert.alert("Không thể đăng bình luận", "Vui lòng thử lại.");
     } finally {
       setSubmitting(false);
     }
@@ -167,15 +167,15 @@ export function CommentsScreen() {
   // Xóa bình luận
   const confirmDelete = (commentId: string) => {
     Alert.alert(
-      "Delete comment",
-      "Are you sure you want to delete this comment?",
+      "Xóa bình luận",
+      "Bạn có chắc muốn xóa bình luận này không?",
       [
         {
-          text: "Cancel",
+          text: "Hủy",
           style: "cancel",
         },
         {
-          text: "Delete",
+          text: "Xóa",
           style: "destructive",
           onPress: async () => {
             if (!user) return;
@@ -183,7 +183,7 @@ export function CommentsScreen() {
             const result = await removeComment(commentId, user.id);
 
             if (result.error) {
-              Alert.alert("Unable to delete comment", result.error);
+              Alert.alert("Không thể xóa bình luận", result.error);
               return;
             }
 
@@ -200,7 +200,7 @@ export function CommentsScreen() {
     user?.user_metadata?.full_name ||
     user?.user_metadata?.display_name ||
     user?.email ||
-    "User";
+    "Người dùng";
 
   return (
     <Screen>
@@ -223,8 +223,8 @@ export function CommentsScreen() {
           </Pressable>
 
           <View style={styles.topTitle}>
-            <Text style={styles.topTitleText}>Discussion</Text>
-            <Text style={styles.topSubtitle}>CookEasy Community</Text>
+            <Text style={styles.topTitleText}>Thảo luận</Text>
+            <Text style={styles.topSubtitle}>Cộng đồng CookEasy</Text>
           </View>
 
           <View style={styles.topIcon}>
@@ -249,15 +249,15 @@ export function CommentsScreen() {
 
             <View style={styles.introContent}>
               <Text style={styles.introLabel}>
-                DISCUSSING RECIPE
+                ĐANG THẢO LUẬN VỀ MÓN
               </Text>
 
               <Text style={styles.recipeName} numberOfLines={2}>
-                {recipe?.name ?? "Recipe"}
+                {recipe?.name ?? "Công thức"}
               </Text>
 
               <Text style={styles.introDescription}>
-                Share your experience, tips and ideas.
+                Chia sẻ trải nghiệm, mẹo nấu ăn và ý tưởng của bạn.
               </Text>
             </View>
           </View>
@@ -267,12 +267,10 @@ export function CommentsScreen() {
         {!loading && !error && (
           <View style={styles.sectionHeader}>
             <View>
-              <Text style={styles.sectionTitle}>Comments</Text>
+              <Text style={styles.sectionTitle}>Bình luận</Text>
 
               <Text style={styles.sectionSubtitle}>
-                {comments.length}{" "}
-                {comments.length === 1 ? "comment" : "comments"} from
-                the community
+                {comments.length} bình luận từ cộng đồng
               </Text>
             </View>
 
@@ -297,7 +295,7 @@ export function CommentsScreen() {
               color={colors.primary}
             />
             <Text style={styles.statusText}>
-              Loading discussion...
+              Đang tải nội dung thảo luận...
             </Text>
           </View>
         ) : error ? (
@@ -311,7 +309,7 @@ export function CommentsScreen() {
             </View>
 
             <Text style={styles.emptyTitle}>
-              Something went wrong
+              Đã xảy ra lỗi
             </Text>
 
             <Text style={styles.statusText}>{error}</Text>
@@ -325,7 +323,7 @@ export function CommentsScreen() {
                 size={17}
                 color="#FFFFFF"
               />
-              <Text style={styles.retryText}>Try again</Text>
+              <Text style={styles.retryText}>Thử lại</Text>
             </Pressable>
           </View>
         ) : (
@@ -362,7 +360,7 @@ export function CommentsScreen() {
                           <Text style={styles.commentDate}>
                             {new Date(
                               comment.createdAt,
-                            ).toLocaleDateString(undefined, {
+                            ).toLocaleDateString("vi-VN", {
                               day: "numeric",
                               month: "short",
                               year: "numeric",
@@ -404,12 +402,12 @@ export function CommentsScreen() {
                   </View>
 
                   <Text style={styles.emptyTitle}>
-                    Start the conversation
+                    Bắt đầu cuộc trò chuyện
                   </Text>
 
                   <Text style={styles.statusText}>
-                    No comments yet. Share your first cooking
-                    experience!
+                    Chưa có bình luận nào. Hãy chia sẻ trải nghiệm nấu ăn
+                    đầu tiên của bạn!
                   </Text>
                 </View>
               )}
@@ -437,7 +435,7 @@ export function CommentsScreen() {
                   <TextInput
                     value={content}
                     onChangeText={setContent}
-                    placeholder="Write a comment..."
+                    placeholder="Viết bình luận..."
                     placeholderTextColor={colors.hint}
                     style={styles.input}
                     multiline
@@ -470,7 +468,7 @@ export function CommentsScreen() {
                 </View>
 
                 <Text style={styles.composerHint}>
-                  Keep it friendly. Share something helpful!
+                  Hãy thân thiện và chia sẻ điều hữu ích nhé!
                 </Text>
               </View>
             ) : (
@@ -485,7 +483,7 @@ export function CommentsScreen() {
                 />
 
                 <Text style={styles.loginText}>
-                  Sign in to join the discussion
+                  Đăng nhập để tham gia thảo luận
                 </Text>
 
                 <Ionicons

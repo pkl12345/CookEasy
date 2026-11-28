@@ -49,7 +49,7 @@ export function HomeScreen() {
   const router = useRouter();
   const { user, favorites, toggleFavorite } = useApp();
 
-  const [displayName, setDisplayName] = useState("CookEasy User");
+  const [displayName, setDisplayName] = useState("Người dùng CookEasy");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   const [recipes, setRecipes] = useState<Recipe[]>([]);
@@ -85,7 +85,7 @@ export function HomeScreen() {
           setDataError(
             error instanceof Error
               ? error.message
-              : "Unable to load home data."
+              : "Không thể tải dữ liệu trang chủ."
           );
         } finally {
           if (active) {
@@ -96,7 +96,7 @@ export function HomeScreen() {
 
       const loadProfile = async () => {
         if (!user) {
-          setDisplayName("CookEasy User");
+          setDisplayName("Người dùng CookEasy");
           setAvatarUrl(null);
           return;
         }
@@ -111,7 +111,7 @@ export function HomeScreen() {
               user.user_metadata?.full_name ??
               user.user_metadata?.display_name ??
               user.email?.split("@")[0] ??
-              "CookEasy User"
+              "Người dùng CookEasy"
           );
 
           setAvatarUrl(
@@ -126,7 +126,7 @@ export function HomeScreen() {
             user.user_metadata?.full_name ??
               user.user_metadata?.display_name ??
               user.email?.split("@")[0] ??
-              "CookEasy User"
+              "Người dùng CookEasy"
           );
 
           setAvatarUrl(user.user_metadata?.avatar_url ?? null);
@@ -154,22 +154,22 @@ export function HomeScreen() {
       <Screen>
         <View style={styles.header}>
           <View style={styles.greetingContainer}>
-            <Text style={styles.greeting}>Good morning!</Text>
+            <Text style={styles.greeting}>Chào buổi sáng!</Text>
 
             <Text style={styles.name}>
               {displayName
-                ? `Hello, ${displayName}!`
-                : "What shall we cook today?"}
+                ? `Xin chào, ${displayName}!`
+                : "Hôm nay chúng ta nấu món gì nhỉ?"}
             </Text>
           </View>
 
           <View style={styles.headerActions}>
             <Pressable
-              accessibilityLabel="Notifications"
+              accessibilityLabel="Thông báo"
               onPress={() =>
                 Alert.alert(
-                  "You’re all caught up",
-                  "No new notifications right now."
+                  "Bạn đã xem hết thông báo",
+                  "Hiện không có thông báo mới."
                 )
               }
               style={styles.notification}
@@ -184,7 +184,7 @@ export function HomeScreen() {
 
             <Pressable
               onPress={() => router.push("/(tabs)/profile")}
-              accessibilityLabel="Open profile"
+              accessibilityLabel="Mở hồ sơ cá nhân"
             >
               <UserAvatar
                 uri={avatarUrl ?? undefined}
@@ -205,8 +205,8 @@ export function HomeScreen() {
         />
 
         <SectionHeader
-          title="Browse categories"
-          action="See all"
+          title="Khám phá danh mục"
+          action="Xem tất cả"
           onAction={() => router.push("/(tabs)/discover")}
         />
 
@@ -227,20 +227,20 @@ export function HomeScreen() {
           </ScrollView>
         ) : (
           <Text style={styles.emptyText}>
-            No categories available yet.
+            Chưa có danh mục nào.
           </Text>
         )}
 
         <SectionHeader
-          title="Featured recipe"
-          action="Explore"
+          title="Công thức nổi bật"
+          action="Khám phá"
           onAction={() => router.push("/(tabs)/discover")}
         />
 
         {loadingRecipes ? (
           <View style={styles.loadingContainer}>
             <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={styles.loadingText}>Loading recipes...</Text>
+            <Text style={styles.loadingText}>Đang tải công thức...</Text>
           </View>
         ) : featuredRecipe ? (
           <FeaturedRecipeCard
@@ -257,14 +257,14 @@ export function HomeScreen() {
               color={colors.textSecondary}
             />
             <Text style={styles.emptyText}>
-              No recipes available yet.
+              Chưa có công thức nào.
             </Text>
           </View>
         )}
 
         <SectionHeader
-          title="Popular this week"
-          action="View all"
+          title="Phổ biến tuần này"
+          action="Xem tất cả"
           onAction={() => router.push("/(tabs)/discover")}
         />
 
@@ -294,7 +294,7 @@ export function HomeScreen() {
         {dataError ? (
           <View style={styles.errorContainer}>
             <Text style={styles.errorText}>
-              Unable to load some data: {dataError}
+              Không thể tải một số dữ liệu: {dataError}
             </Text>
           </View>
         ) : null}
@@ -303,7 +303,7 @@ export function HomeScreen() {
       {/* Floating Create Recipe Button */}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Create a recipe"
+        accessibilityLabel="Tạo công thức"
         onPress={handleCreateRecipe}
         style={({ pressed }) => [
           styles.createButton,

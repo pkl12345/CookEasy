@@ -24,6 +24,7 @@ import { colors, radius, spacing, typography } from "@/constants/theme";
 import { useApp } from "@/contexts/AppContext";
 import { supabase } from "@/lib/supabase";
 import { getRecipeById } from "@/services/recipeService";
+import { localizeLabel, localizeUnit } from "@/lib/locale";
 import { Recipe } from "@/types";
 
 export function RecipeDetailScreen() {
@@ -44,7 +45,7 @@ export function RecipeDetailScreen() {
 
     const loadRecipe = async () => {
       if (!id) {
-        setError("Recipe ID is missing.");
+        setError("Thiếu mã công thức.");
         setLoading(false);
         return;
       }
@@ -63,7 +64,7 @@ export function RecipeDetailScreen() {
         if (result.error) {
           setError(result.error);
         } else if (!result.recipe) {
-          setError("This recipe could not be found.");
+          setError("Không tìm thấy công thức này.");
         } else {
           setRecipe(result.recipe);
         }
@@ -73,7 +74,7 @@ export function RecipeDetailScreen() {
         setError(
           err instanceof Error
             ? err.message
-            : "Unable to load this recipe."
+            : "Không thể tải công thức này."
         );
       } finally {
         if (active) {
@@ -137,7 +138,7 @@ export function RecipeDetailScreen() {
     return (
       <Screen style={styles.stateScreen}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.stateText}>Loading recipe...</Text>
+        <Text style={styles.stateText}>Đang tải công thức...</Text>
       </Screen>
     );
   }
@@ -152,15 +153,15 @@ export function RecipeDetailScreen() {
         />
 
         <Text style={styles.stateTitle}>
-          Recipe unavailable
+          Không thể hiển thị công thức
         </Text>
 
         <Text style={styles.stateText}>
-          {error ?? "This recipe could not be found."}
+          {error ?? "Không tìm thấy công thức này."}
         </Text>
 
         <PrimaryButton
-          title="Go back"
+          title="Quay lại"
           icon="arrow-back"
           onPress={() => router.back()}
         />
@@ -172,7 +173,7 @@ export function RecipeDetailScreen() {
     try {
       await Share.share({
         title: recipe.name,
-        message: `Try ${recipe.name} on CookEasy AI — ${recipe.description}`,
+        message: `Cùng khám phá món ${recipe.name} trên CookEasy AI — ${recipe.description}`,
       });
     } catch {
       // Sharing was cancelled or unavailable.
@@ -202,7 +203,7 @@ export function RecipeDetailScreen() {
         <View style={styles.topActions}>
           <IconButton
             icon="arrow-back"
-            label="Go back"
+            label="Quay lại"
             light
             onPress={() => router.back()}
           />
@@ -210,7 +211,7 @@ export function RecipeDetailScreen() {
           <View style={styles.actionGroup}>
             <IconButton
               icon={favorite ? "heart" : "heart-outline"}
-              label="Toggle favorite"
+              label="Bật/tắt yêu thích"
               light={!favorite}
               active={favorite}
               onPress={() => toggleFavorite(recipe.id)}
@@ -218,7 +219,7 @@ export function RecipeDetailScreen() {
 
             <IconButton
               icon="share-social-outline"
-              label="Share recipe"
+              label="Chia sẻ công thức"
               light
               onPress={() => void handleShare()}
             />
@@ -227,7 +228,7 @@ export function RecipeDetailScreen() {
 
         <View style={styles.heroCopy}>
           <Text style={styles.cuisine}>
-            {recipe.cuisine.toUpperCase()}
+            {localizeLabel(recipe.cuisine).toUpperCase()}
           </Text>
 
           <Text style={styles.title}>{recipe.name}</Text>
@@ -243,35 +244,35 @@ export function RecipeDetailScreen() {
           icon="timer-outline"
           value={
             recipe.preparationTime > 0
-              ? `${recipe.preparationTime} min`
+              ? `${recipe.preparationTime} phút`
               : "—"
           }
-          label="Prep"
+          label="Sơ chế"
         />
 
         <Stat
           icon="flame-outline"
-          value={`${recipe.cookingTime} min`}
-          label="Cook"
+          value={`${recipe.cookingTime} phút`}
+          label="Nấu"
         />
 
         <Stat
           icon="speedometer-outline"
-          value={recipe.difficulty}
-          label="Level"
+          value={localizeLabel(recipe.difficulty)}
+          label="Độ khó"
         />
 
         <Stat
           icon="people-outline"
           value={`${recipe.servings}`}
-          label="Serves"
+          label="Khẩu phần"
         />
       </View>
 
-      <SectionHeader title="Ingredients" />
+      <SectionHeader title="Nguyên liệu" />
 
       <Text style={styles.hint}>
-        Tap an ingredient to check it off.
+        Chạm vào nguyên liệu để đánh dấu đã chuẩn bị.
       </Text>
 
       <View style={styles.ingredientList}>
@@ -281,7 +282,7 @@ export function RecipeDetailScreen() {
 
             const quantity = [
               ingredient.quantity,
-              ingredient.unit,
+              ingredient.unit ? localizeUnit(ingredient.unit) : undefined,
             ]
               .filter(
                 (value) => value !== undefined && value !== null
@@ -316,19 +317,19 @@ export function RecipeDetailScreen() {
                 </Text>
 
                 <Text style={styles.quantity}>
-                  {quantity || "As needed"}
+                  {quantity || "Tùy lượng dùng"}
                 </Text>
               </Pressable>
             );
           })
         ) : (
           <Text style={styles.hint}>
-            No ingredients have been added yet.
+            Chưa có nguyên liệu nào.
           </Text>
         )}
       </View>
 
-      <SectionHeader title="Cooking instructions" />
+      <SectionHeader title="Cách chế biến" />
 
       <View style={styles.steps}>
         {recipe.instructions.length > 0 ? (
@@ -341,7 +342,7 @@ export function RecipeDetailScreen() {
           ))
         ) : (
           <Text style={styles.hint}>
-            No cooking instructions have been added yet.
+            Chưa có hướng dẫn chế biến.
           </Text>
         )}
       </View>
@@ -354,11 +355,11 @@ export function RecipeDetailScreen() {
         />
 
         <View style={styles.tipCopy}>
-          <Text style={styles.tipTitle}>Cook’s tip</Text>
+          <Text style={styles.tipTitle}>Mẹo nấu ăn</Text>
 
           <Text style={styles.hint}>
-            Reserve a little cooking water. It helps every sauce
-            become silky and cohesive.
+            Giữ lại một ít nước luộc. Nước này giúp phần sốt sánh mịn
+            và hòa quyện hơn.
           </Text>
         </View>
       </View>
@@ -370,11 +371,11 @@ export function RecipeDetailScreen() {
       >
         <View>
           <Text style={styles.commentsTitle}>
-            Comments & ratings
+            Bình luận và đánh giá
           </Text>
 
           <Text style={styles.hint}>
-            {commentCount} community notes
+            {commentCount} bình luận từ cộng đồng
           </Text>
         </View>
 
@@ -386,7 +387,7 @@ export function RecipeDetailScreen() {
       </Pressable>
 
       <PrimaryButton
-        title="Start Cooking"
+        title="Bắt đầu nấu"
         icon="play"
         onPress={() => router.push(`/cooking/${recipe.id}`)}
       />

@@ -9,21 +9,21 @@ import { colors, radius, spacing, typography } from "@/constants/theme";
 
 const slides = [
   {
-    title: "Discover what to cook",
-    description: "Turn everyday ingredients into meals you’ll genuinely look forward to.",
+    title: "Khám phá món ngon mỗi ngày",
+    description: "Biến nguyên liệu quen thuộc thành những món ăn bạn luôn mong chờ.",
     image: "https://images.unsplash.com/photo-1554878015-e51ff096a767?w=1200&q=85",
     icon: "restaurant-outline" as const,
   },
   {
-    title: "Scan ingredients with AI",
+    title: "Quét nguyên liệu bằng AI",
     description:
-      "Photograph your fridge or pantry, then review every ingredient before continuing.",
+      "Chụp ảnh tủ lạnh hoặc tủ bếp, sau đó kiểm tra từng nguyên liệu trước khi tiếp tục.",
     image: "https://images.unsplash.com/photo-1655115287925-e03a3f863e98?w=1200&q=85",
     icon: "scan-outline" as const,
   },
   {
-    title: "Create recipes made for you",
-    description: "Get practical ideas shaped around your time, tastes, and dietary preferences.",
+    title: "Công thức dành riêng cho bạn",
+    description: "Nhận gợi ý phù hợp với thời gian, khẩu vị và chế độ ăn của bạn.",
     image: "https://images.unsplash.com/photo-1625128726772-ab1d76ef976e?w=1200&q=85",
     icon: "sparkles-outline" as const,
   },
@@ -40,7 +40,7 @@ export function OnboardingScreen() {
       <View style={styles.topRow}>
         <Text style={styles.brand}>CookEasy AI</Text>
         <Pressable onPress={() => router.replace("/(auth)/login")} hitSlop={8}>
-          <Text style={styles.skip}>Skip</Text>
+          <Text style={styles.skip}>Bỏ qua</Text>
         </Pressable>
       </View>
       <ImageBackground
@@ -63,7 +63,7 @@ export function OnboardingScreen() {
         ))}
       </View>
       <PrimaryButton
-        title={isLast ? "Get Started" : "Continue"}
+        title={isLast ? "Bắt đầu" : "Tiếp tục"}
         icon="arrow-forward"
         onPress={() => (isLast ? router.replace("/(auth)/login") : setIndex((value) => value + 1))}
       />

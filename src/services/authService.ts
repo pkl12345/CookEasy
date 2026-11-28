@@ -144,7 +144,7 @@ export async function completePasswordRecovery(
   }
 
   return {
-    error: "The recovery link is invalid or has expired. Please request a new one.",
+    error: "Liên kết khôi phục không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu liên kết mới.",
   };
 }
 

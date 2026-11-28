@@ -27,7 +27,7 @@ export function ForgotPasswordScreen() {
     const normalizedEmail = email.trim().toLowerCase();
 
     if (!normalizedEmail.includes("@")) {
-      setError("Please enter a valid email address.");
+      setError("Vui lòng nhập địa chỉ email hợp lệ.");
       return;
     }
 
@@ -55,7 +55,7 @@ export function ForgotPasswordScreen() {
       setError(
         err instanceof Error
           ? err.message
-          : "Something went wrong. Please try again."
+          : "Đã xảy ra lỗi. Vui lòng thử lại."
       );
     } finally {
       setSubmitting(false);
@@ -65,25 +65,25 @@ export function ForgotPasswordScreen() {
   return (
     <Screen style={styles.content}>
       <Text style={styles.title}>
-        {sent ? "Check your inbox" : "Reset your password"}
+        {sent ? "Kiểm tra hộp thư đến" : "Đặt lại mật khẩu"}
       </Text>
 
       <Text style={styles.description}>
         {sent
-          ? `If an account exists for ${email.trim()}, you should receive a password recovery email shortly.`
-          : "Enter your registered email address and we'll send you a password recovery link."}
+          ? `Nếu có tài khoản dùng địa chỉ ${email.trim()}, bạn sẽ sớm nhận được email đặt lại mật khẩu.`
+          : "Nhập địa chỉ email đã đăng ký để nhận liên kết đặt lại mật khẩu."}
       </Text>
 
       {sent ? (
         <SecondaryButton
-          title="Back to Sign In"
+          title="Quay lại đăng nhập"
           icon="arrow-back"
           onPress={() => router.replace("/(auth)/login")}
         />
       ) : (
         <View style={styles.form}>
           <CustomTextInput
-            label="Email"
+            label="Địa chỉ email"
             icon="mail-outline"
             value={email}
             onChangeText={setEmail}
@@ -94,13 +94,13 @@ export function ForgotPasswordScreen() {
           {error ? <Text style={styles.error}>{error}</Text> : null}
 
           <PrimaryButton
-            title={submitting ? "Sending..." : "Send Recovery Link"}
+            title={submitting ? "Đang gửi..." : "Gửi liên kết đặt lại"}
             onPress={handleResetPassword}
             disabled={submitting}
           />
 
           <SecondaryButton
-            title="Cancel"
+            title="Hủy"
             onPress={() => router.back()}
           />
         </View>

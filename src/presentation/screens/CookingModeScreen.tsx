@@ -42,7 +42,7 @@ export function CookingModeScreen() {
 
     const loadRecipe = async () => {
       if (!id) {
-        setError("Recipe ID is missing.");
+        setError("Thiếu mã công thức.");
         setIsLoading(false);
         return;
       }
@@ -60,7 +60,7 @@ export function CookingModeScreen() {
           setRecipe(null);
         } else if (!result.recipe) {
           setError(
-            "Recipe not found or you do not have permission to view it."
+            "Không tìm thấy công thức hoặc bạn không có quyền xem."
           );
           setRecipe(null);
         } else {
@@ -73,7 +73,7 @@ export function CookingModeScreen() {
         setError(
           err instanceof Error
             ? err.message
-            : "Something went wrong while loading the recipe."
+            : "Đã xảy ra lỗi khi tải công thức."
         );
         setRecipe(null);
       } finally {
@@ -95,7 +95,7 @@ export function CookingModeScreen() {
       <SafeAreaView style={styles.centerScreen}>
         <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.statusText}>
-          Loading cooking instructions...
+          Đang tải hướng dẫn nấu...
         </Text>
       </SafeAreaView>
     );
@@ -111,15 +111,15 @@ export function CookingModeScreen() {
         />
 
         <Text style={styles.errorTitle}>
-          Unable to load recipe
+          Không thể tải công thức
         </Text>
 
         <Text style={styles.statusText}>
-          {error ?? "Something went wrong."}
+          {error ?? "Đã xảy ra lỗi."}
         </Text>
 
         <SecondaryButton
-          title="Go Back"
+          title="Quay lại"
           onPress={() => router.back()}
         />
       </SafeAreaView>
@@ -136,15 +136,15 @@ export function CookingModeScreen() {
         />
 
         <Text style={styles.errorTitle}>
-          No cooking instructions
+          Chưa có hướng dẫn nấu
         </Text>
 
         <Text style={styles.statusText}>
-          This recipe does not have any cooking steps yet.
+          Công thức này chưa có các bước chế biến.
         </Text>
 
         <SecondaryButton
-          title="Go Back"
+          title="Quay lại"
           onPress={() => router.back()}
         />
       </SafeAreaView>
@@ -193,7 +193,7 @@ export function CookingModeScreen() {
           </Text>
 
           <Text style={styles.stepLabel}>
-            Step {stepIndex + 1} of {recipe.instructions.length}
+            Bước {stepIndex + 1}/{recipe.instructions.length}
           </Text>
         </View>
       </View>
@@ -247,7 +247,7 @@ export function CookingModeScreen() {
               />
 
               <Text style={styles.placeholderText}>
-                No photo for this step
+                Bước này chưa có ảnh
               </Text>
             </View>
           )}
@@ -262,7 +262,7 @@ export function CookingModeScreen() {
               />
 
               <Text style={styles.timerText}>
-                About {step.duration} minutes
+                Khoảng {step.duration} phút
               </Text>
             </View>
           ) : null}
@@ -272,7 +272,7 @@ export function CookingModeScreen() {
       {/* Navigation buttons */}
       <View style={styles.actions}>
         <SecondaryButton
-          title="Previous Step"
+          title="Bước trước"
           icon="arrow-back"
           disabled={stepIndex === 0}
           onPress={handlePrevious}
@@ -280,7 +280,7 @@ export function CookingModeScreen() {
         />
 
         <PrimaryButton
-          title={isLast ? "Finish Cooking" : "Next Step"}
+          title={isLast ? "Hoàn tất" : "Bước tiếp theo"}
           icon={isLast ? "checkmark" : "arrow-forward"}
           onPress={handleNext}
           style={styles.action}

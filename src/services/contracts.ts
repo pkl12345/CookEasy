@@ -19,6 +19,3 @@ export interface IngredientRecognitionService {
 export interface AIRecipeService {
   generate(request: RecipeGenerationRequest): Promise<Recipe[]>;
 }
-
-// Future Firebase and Gemini adapters will implement these contracts.
-// This build intentionally uses local data and mock services only.

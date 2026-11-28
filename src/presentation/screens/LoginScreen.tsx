@@ -28,7 +28,7 @@ export function LoginScreen() {
 
     if (!email.trim().includes("@") || password.length < 6) {
       setError(
-        "Enter a valid email and a password of at least 6 characters.",
+        "Vui lòng nhập email hợp lệ và mật khẩu có ít nhất 6 ký tự.",
       );
       return;
     }
@@ -48,7 +48,7 @@ export function LoginScreen() {
       setError(
         err instanceof Error
           ? err.message
-          : "Something went wrong. Please try again.",
+          : "Đã xảy ra lỗi. Vui lòng thử lại.",
       );
     } finally {
       setSubmitting(false);
@@ -62,15 +62,15 @@ export function LoginScreen() {
       </View>
 
       <View style={styles.heading}>
-        <Text style={styles.title}>Welcome back</Text>
+        <Text style={styles.title}>Chào mừng bạn quay lại</Text>
         <Text style={styles.description}>
-          Sign in to continue your cooking journey.
+          Đăng nhập để tiếp tục hành trình nấu nướng của bạn.
         </Text>
       </View>
 
       <View style={styles.form}>
         <CustomTextInput
-          label="Email"
+          label="Địa chỉ email"
           icon="mail-outline"
           value={email}
           onChangeText={setEmail}
@@ -79,7 +79,7 @@ export function LoginScreen() {
         />
 
         <CustomTextInput
-          label="Password"
+          label="Mật khẩu"
           icon="lock-closed-outline"
           value={password}
           onChangeText={setPassword}
@@ -110,26 +110,26 @@ export function LoginScreen() {
               size={21}
               color={colors.primary}
             />
-            <Text style={styles.optionText}>Remember me</Text>
+            <Text style={styles.optionText}>Ghi nhớ đăng nhập</Text>
           </Pressable>
 
           <Pressable
             onPress={() => router.push("/(auth)/forgot-password")}
           >
-            <Text style={styles.link}>Forgot password?</Text>
+            <Text style={styles.link}>Quên mật khẩu?</Text>
           </Pressable>
         </View>
 
         <PrimaryButton
-          title={submitting ? "Signing In..." : "Sign In"}
+          title={submitting ? "Đang đăng nhập..." : "Đăng nhập"}
           onPress={handleSignIn}
         />
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.optionText}>New to CookEasy AI?</Text>
+        <Text style={styles.optionText}>Bạn mới biết đến CookEasy AI?</Text>
         <Pressable onPress={() => router.push("/(auth)/register")}>
-          <Text style={styles.link}>Create Account</Text>
+          <Text style={styles.link}>Tạo tài khoản</Text>
         </Pressable>
       </View>
     </Screen>

@@ -134,7 +134,7 @@ function mapIngredients(rows: RecipeIngredientRow[]): Ingredient[] {
       name:
         row.ingredients?.name ??
         row.custom_name ??
-        "Unknown ingredient",
+        "Nguyên liệu chưa rõ",
       ...quantity,
     };
   });
@@ -145,7 +145,7 @@ function mapInstructions(rows: RecipeStepRow[]): RecipeInstruction[] {
     .sort((a, b) => a.step_number - b.step_number)
     .map((step) => ({
       id: step.id,
-      title: `Step ${step.step_number}`,
+      title: `Bước ${step.step_number}`,
       description: step.instruction,
       duration: step.duration_minutes ?? undefined,
       imageUrl: step.image_url ?? undefined,
@@ -297,7 +297,7 @@ export async function saveRecipe({
   if (authError || !user) {
     return {
       recipeId: null,
-      error: authError?.message ?? "Please sign in to save this recipe.",
+      error: authError?.message ?? "Vui lòng đăng nhập để lưu công thức.",
     };
   }
 
@@ -343,7 +343,7 @@ export async function saveRecipe({
   if (recipeError || !savedRecipe) {
     return {
       recipeId: null,
-      error: recipeError?.message ?? "Could not save recipe.",
+      error: recipeError?.message ?? "Không thể lưu công thức.",
     };
   }
 

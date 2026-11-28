@@ -21,12 +21,12 @@ function readBlobAsDataUrl(blob: Blob): Promise<string> {
       if (typeof reader.result === "string") {
         resolve(reader.result);
       } else {
-        reject(new Error("Could not read the selected image."));
+        reject(new Error("Không thể đọc ảnh đã chọn."));
       }
     };
 
     reader.onerror = () => {
-      reject(new Error("Could not read the selected image."));
+      reject(new Error("Không thể đọc ảnh đã chọn."));
     };
 
     reader.readAsDataURL(blob);
@@ -41,7 +41,7 @@ export async function recognizeIngredients(
   const imageResponse = await fetch(imageUri);
 
   if (!imageResponse.ok) {
-    throw new Error("Could not load the selected image.");
+    throw new Error("Không thể tải ảnh đã chọn.");
   }
 
   const blob = await imageResponse.blob();
@@ -60,14 +60,14 @@ export async function recognizeIngredients(
 
   if (!allowedMimeTypes.includes(detectedMimeType)) {
     throw new Error(
-      "Please select a JPG, PNG, or WebP image.",
+      "Vui lòng chọn ảnh định dạng JPG, PNG hoặc WebP.",
     );
   }
 
   const imageBase64 = dataUrl.split(",")[1];
 
   if (!imageBase64) {
-    throw new Error("Could not prepare the image for AI recognition.");
+    throw new Error("Không thể chuẩn bị ảnh để AI nhận diện.");
   }
 
   // Call the Supabase Edge Function.
@@ -110,12 +110,12 @@ export async function recognizeIngredients(
   const result = data as RecognitionResponse | null;
 
   if (!result || !Array.isArray(result.ingredients)) {
-    throw new Error("The AI returned an invalid recognition result.");
+    throw new Error("AI trả về kết quả nhận diện không hợp lệ.");
   }
 
   if (!result.detectedFood || result.ingredients.length === 0) {
     throw new Error(
-      result.message || "No food ingredients were detected in this image.",
+      result.message || "Không nhận diện được nguyên liệu thực phẩm trong ảnh.",
     );
   }
 

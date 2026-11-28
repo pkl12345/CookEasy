@@ -39,10 +39,10 @@ export function IngredientScannerScreen() {
 
       if (!permission.granted) {
         Alert.alert(
-          "Permission needed",
+          "Cần cấp quyền",
           `Allow ${
-            mode === "camera" ? "camera" : "photo library"
-          } access to scan ingredients.`,
+            mode === "camera" ? "máy ảnh" : "thư viện ảnh"
+          } để quét nguyên liệu.`,
         );
         return;
       }
@@ -68,8 +68,8 @@ export function IngredientScannerScreen() {
       console.error("Image picker error:", error);
 
       Alert.alert(
-        "Image unavailable",
-        "We could not open the image source. Please try again.",
+        "Không thể mở ảnh",
+        "Không thể mở nguồn ảnh. Vui lòng thử lại.",
       );
     }
   };
@@ -100,11 +100,11 @@ export function IngredientScannerScreen() {
 
         <View style={styles.headerCopy}>
           <Text style={styles.title}>
-            Scan ingredients
+            Quét nguyên liệu
           </Text>
 
           <Text style={styles.description}>
-            Use a clear, well-lit photo for the best result.
+            Chụp ảnh rõ nét, đủ sáng để nhận diện chính xác hơn.
           </Text>
         </View>
       </View>
@@ -126,11 +126,11 @@ export function IngredientScannerScreen() {
             </View>
 
             <Text style={styles.placeholderTitle}>
-              Frame your ingredients
+              Đưa nguyên liệu vào khung hình
             </Text>
 
             <Text style={styles.placeholderText}>
-              Place items on a clear surface and avoid heavy shadows.
+              Đặt nguyên liệu trên bề mặt gọn gàng, tránh bóng đổ quá đậm.
             </Text>
           </View>
         )}
@@ -143,14 +143,14 @@ export function IngredientScannerScreen() {
 
       <View style={styles.actions}>
         <SecondaryButton
-          title={imageUri ? "Retake Photo" : "Take Photo"}
+          title={imageUri ? "Chụp lại" : "Chụp ảnh"}
           icon="camera-outline"
           onPress={() => void pick("camera")}
           style={styles.action}
         />
 
         <SecondaryButton
-          title="Choose Gallery"
+          title="Chọn từ thư viện"
           icon="images-outline"
           onPress={() => void pick("gallery")}
           style={styles.action}
@@ -165,13 +165,12 @@ export function IngredientScannerScreen() {
         />
 
         <Text style={styles.privacyText}>
-          Your selected image is sent securely to our AI service
-          to identify ingredients.
+          Ảnh bạn chọn sẽ được gửi an toàn đến dịch vụ AI để nhận diện nguyên liệu.
         </Text>
       </View>
 
       <PrimaryButton
-        title="Recognize Ingredients"
+        title="Nhận diện nguyên liệu"
         icon="sparkles"
         disabled={!imageUri}
         onPress={() => {

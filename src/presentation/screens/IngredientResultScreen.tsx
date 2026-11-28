@@ -40,7 +40,7 @@ export function IngredientResultScreen() {
 
     const recognize = async () => {
       if (!imageUri) {
-        setError("No image was selected. Please try again.");
+        setError("Bạn chưa chọn ảnh. Vui lòng thử lại.");
         setLoading(false);
         return;
       }
@@ -62,7 +62,7 @@ export function IngredientResultScreen() {
           setError(
             err instanceof Error
               ? err.message
-              : "Could not recognize ingredients. Please try again.",
+              : "Không thể nhận diện nguyên liệu. Vui lòng thử lại.",
           );
         }
       } finally {
@@ -92,7 +92,7 @@ export function IngredientResultScreen() {
       ...current,
       {
         id: `manual-${Date.now()}`,
-        name: "New ingredient",
+        name: "Nguyên liệu mới",
       },
     ]);
   };
@@ -100,7 +100,7 @@ export function IngredientResultScreen() {
   if (loading) {
     return (
       <Screen scroll={false}>
-        <LoadingIndicator label="AI is identifying your ingredients..." />
+        <LoadingIndicator label="AI đang nhận diện nguyên liệu..." />
       </Screen>
     );
   }
@@ -118,7 +118,7 @@ export function IngredientResultScreen() {
           </View>
 
           <Text style={styles.errorTitle}>
-            Recognition failed
+            Nhận diện không thành công
           </Text>
 
           <Text style={styles.description}>
@@ -126,7 +126,7 @@ export function IngredientResultScreen() {
           </Text>
 
           <SecondaryButton
-            title="Go Back and Try Again"
+            title="Quay lại và thử lại"
             icon="arrow-back"
             onPress={() => router.back()}
           />
@@ -150,7 +150,7 @@ export function IngredientResultScreen() {
         </Pressable>
 
         <Text style={styles.title}>
-          Recognition result
+          Kết quả nhận diện
         </Text>
       </View>
 
@@ -172,11 +172,11 @@ export function IngredientResultScreen() {
 
         <View style={styles.summaryCopy}>
           <Text style={styles.summaryTitle}>
-            {items.length} ingredients detected
+            Đã nhận diện {items.length} nguyên liệu
           </Text>
 
           <Text style={styles.description}>
-            Review and correct every item before continuing.
+            Hãy kiểm tra và chỉnh sửa từng nguyên liệu trước khi tiếp tục.
           </Text>
         </View>
       </View>
@@ -199,7 +199,7 @@ export function IngredientResultScreen() {
                   update(item.id, value)
                 }
                 style={styles.nameInput}
-                placeholder="Ingredient name"
+                placeholder="Tên nguyên liệu"
               />
 
               <View style={styles.meta}>
@@ -211,7 +211,7 @@ export function IngredientResultScreen() {
 
                 {item.confidence != null ? (
                   <Text style={styles.confidence}>
-                    {Math.round(item.confidence * 100)}% confidence
+                    Độ tin cậy {Math.round(item.confidence * 100)}%
                   </Text>
                 ) : null}
               </View>
@@ -238,13 +238,13 @@ export function IngredientResultScreen() {
       </View>
 
       <SecondaryButton
-        title="Add Ingredient"
+        title="Thêm nguyên liệu"
         icon="add"
         onPress={add}
       />
 
       <PrimaryButton
-        title="Continue to Recipe Generation"
+        title="Tiếp tục tạo công thức"
         icon="arrow-forward"
         disabled={!items.length}
         onPress={() => {

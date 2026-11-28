@@ -77,7 +77,7 @@ export function EditProfileScreen() {
         setError(
           err instanceof Error
             ? err.message
-            : "Unable to load your profile."
+            : "Không thể tải hồ sơ của bạn."
         );
       } finally {
         if (active) setLoadingProfile(false);
@@ -98,8 +98,8 @@ export function EditProfileScreen() {
 
       if (!permission.granted) {
         Alert.alert(
-          "Permission Required",
-          "Please allow CookEasy AI to access your photo library."
+          "Cần cấp quyền",
+          "Vui lòng cho phép CookEasy AI truy cập thư viện ảnh."
         );
         return;
       }
@@ -116,20 +116,20 @@ export function EditProfileScreen() {
         setError("");
         }
     } catch {
-      Alert.alert("Error", "Unable to open your photo library.");
+      Alert.alert("Đã xảy ra lỗi", "Không thể mở thư viện ảnh.");
     }
   };
 
   const handleSave = async () => {
     if (!user) {
-      setError("Please sign in again.");
+      setError("Vui lòng đăng nhập lại.");
       return;
     }
 
     const normalizedName = displayName.trim();
 
     if (!normalizedName) {
-      setError("Please enter your name.");
+      setError("Vui lòng nhập tên của bạn.");
       return;
     }
 
@@ -172,7 +172,7 @@ export function EditProfileScreen() {
 
         if (avatarResult.error) {
           setError(
-            `Your name was saved, but the avatar could not be uploaded: ${avatarResult.error}`
+            `Đã lưu tên, nhưng không thể tải ảnh đại diện lên: ${avatarResult.error}`
           );
           return;
         }
@@ -180,7 +180,7 @@ export function EditProfileScreen() {
         setAvatarUrl(avatarResult.avatarUrl);
       }
 
-      Alert.alert("Success", "Your profile has been updated.", [
+      Alert.alert("Thành công", "Hồ sơ của bạn đã được cập nhật.", [
         {
           text: "OK",
           onPress: () => router.replace("/(tabs)/profile"),
@@ -190,7 +190,7 @@ export function EditProfileScreen() {
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to update your profile."
+          : "Không thể cập nhật hồ sơ của bạn."
       );
     } finally {
       setSaving(false);
@@ -201,7 +201,7 @@ export function EditProfileScreen() {
     return (
       <Screen style={styles.center}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.loadingText}>Loading profile...</Text>
+        <Text style={styles.loadingText}>Đang tải hồ sơ...</Text>
       </Screen>
     );
   }
@@ -220,14 +220,14 @@ export function EditProfileScreen() {
           />
         </Pressable>
 
-        <Text style={styles.title}>Edit Profile</Text>
+        <Text style={styles.title}>Chỉnh sửa hồ sơ</Text>
       </View>
 
       <View style={styles.avatarSection}>
         <View style={styles.avatarWrapper}>
           <UserAvatar
             uri={selectedImage?.uri ?? avatarUrl ?? undefined}
-            name={displayName || "User"}
+            name={displayName || "Người dùng"}
             size={104}
            />
 
@@ -244,21 +244,21 @@ export function EditProfileScreen() {
         </View>
 
         <Pressable onPress={handleChoosePhoto}>
-          <Text style={styles.changePhoto}>Change Photo</Text>
+          <Text style={styles.changePhoto}>Đổi ảnh</Text>
         </Pressable>
       </View>
 
       <View style={styles.form}>
-        <Text style={styles.label}>Full Name</Text>
+        <Text style={styles.label}>Họ và tên</Text>
 
         <CustomTextInput
           value={displayName}
           onChangeText={setDisplayName}
-          placeholder="Enter your full name"
+          placeholder="Nhập họ và tên"
           autoCapitalize="words"
         />
 
-        <Text style={styles.label}>Email Address</Text>
+        <Text style={styles.label}>Địa chỉ email</Text>
 
         <View style={styles.emailField}>
           <Ionicons
@@ -272,7 +272,7 @@ export function EditProfileScreen() {
         </View>
 
         <Text style={styles.emailNote}>
-          Your email address cannot be changed here.
+          Bạn không thể thay đổi địa chỉ email tại đây.
         </Text>
 
         {error ? (
@@ -280,13 +280,13 @@ export function EditProfileScreen() {
         ) : null}
 
         <PrimaryButton
-          title={saving ? "Saving..." : "Save Changes"}
+          title={saving ? "Đang lưu..." : "Lưu thay đổi"}
           onPress={handleSave}
           disabled={saving}
         />
 
         <SecondaryButton
-          title="Cancel"
+          title="Hủy"
           onPress={() => router.back()}
         />
       </View>

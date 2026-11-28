@@ -1,6 +1,6 @@
 
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -20,12 +20,24 @@ import {
 
 import { colors, spacing, typography } from "@/constants/theme";
 import { useApp } from "@/contexts/AppContext";
-import { mockAIRecipeService } from "@/services/mockServices";
+import { aiRecipeService } from "@/services/aiRecipeService";
 import { saveRecipe } from "@/services/recipeService";
-import { Recipe } from "@/types";
+import { Recipe, RecipeGenerationRequest } from "@/types";
 
 export function RecipeResultsScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{
+    cuisine?: string | string[];
+    diet?: string | string[];
+    region?: string | string[];
+    spiciness?: string | string[];
+    saltiness?: string | string[];
+    sweetness?: string | string[];
+    servings?: string | string[];
+    time?: string | string[];
+    difficulty?: string | string[];
+    specialRequirements?: string | string[];
+  }>();
 
   const { ingredients, favorites, toggleFavorite } = useApp();
 
@@ -34,7 +46,9 @@ export function RecipeResultsScreen() {
   const [savingIds, setSavingIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
 
-  // Generate recipes using the current mock service
+  const getParam = (value: string | string[] | undefined, fallback: string) =>
+    Array.isArray(value) ? value[0] ?? fallback : value ?? fallback;
+
   const generate = async () => {
     setLoading(true);
     setResults([]);
@@ -42,24 +56,82 @@ export function RecipeResultsScreen() {
     setSavingIds([]);
 
     try {
-      const value = await mockAIRecipeService.generate({
+      const cuisine = getParam(params.cuisine, "Any cuisine");
+      const diet = getParam(params.diet, "No restrictions");
+      const region = getParam(params.region, "Any region");
+      const spiciness = getParam(params.spiciness, "Mild");
+      const saltiness = getParam(params.saltiness, "Medium");
+      const sweetness = getParam(params.sweetness, "Medium");
+      const servings = Number(getParam(params.servings, "2"));
+      const maximumCookingTime = Number.parseInt(
+        getParam(params.time, "30 min"),
+        10,
+      );
+      const difficulty = getParam(params.difficulty, "Easy");
+      const specialRequirements = getParam(
+        params.specialRequirements,
+        "",
+      ).trim();
+      const cuisineLabels: Record<string, string> = {
+        Vietnamese: "Ẩm thực Việt Nam",
+        Italian: "Ẩm thực Ý",
+        Asian: "Ẩm thực châu Á",
+        Mexican: "Ẩm thực Mexico",
+      };
+      const regionLabels: Record<string, "Bắc" | "Trung" | "Nam"> = {
+        Northern: "Bắc",
+        Central: "Trung",
+        Southern: "Nam",
+      };
+      const dietLabels: Record<string, string> = {
+        Vegetarian: "Ăn chay",
+        "High protein": "Giàu đạm",
+      };
+      const tasteLevels: Record<string, number> = {
+        "No spicy": 0,
+        Mild: 1,
+        Low: 1,
+        Medium: 3,
+        High: 5,
+        Spicy: 5,
+      };
+      const recipeDifficulty =
+        difficulty === "Easy" ||
+        difficulty === "Medium" ||
+        difficulty === "Hard"
+          ? difficulty
+          : undefined;
+
+      const request: RecipeGenerationRequest = {
         ingredients,
         preferences: {
-          dietaryPreferences: [],
-          preferredCuisine: [],
-          defaultServings: 2,
-          maximumCookingTime: 30,
+          dietaryPreferences: dietLabels[diet] ? [dietLabels[diet]] : [],
+          preferredCuisine: cuisineLabels[cuisine]
+            ? [cuisineLabels[cuisine]]
+            : [],
+          defaultServings: Number.isInteger(servings) ? servings : 2,
+          maximumCookingTime: Number.isInteger(maximumCookingTime)
+            ? maximumCookingTime
+            : 30,
+          preferredRegion: regionLabels[region] ?? null,
+          tastePreferences: {
+            spicy: tasteLevels[spiciness] ?? 1,
+            salty: tasteLevels[saltiness] ?? 3,
+            sweet: tasteLevels[sweetness] ?? 3,
+          },
+          specialRequirements,
         },
-        difficulty: "Easy",
-      });
+        ...(recipeDifficulty ? { difficulty: recipeDifficulty } : {}),
+      };
+      const value = await aiRecipeService.generate(request);
 
       setResults(value);
     } catch (error) {
       Alert.alert(
-        "Generation failed",
+        "Không thể tạo công thức",
         error instanceof Error
           ? error.message
-          : "Could not generate recipes. Please try again."
+          : "Không thể tạo công thức. Vui lòng thử lại."
       );
     } finally {
       setLoading(false);
@@ -83,8 +155,8 @@ export function RecipeResultsScreen() {
 
       if (result.error || !result.recipeId) {
         Alert.alert(
-          "Could not save recipe",
-          result.error ?? "Please try again."
+          "Không thể lưu công thức",
+          result.error ?? "Vui lòng thử lại."
         );
         return;
       }
@@ -101,15 +173,15 @@ export function RecipeResultsScreen() {
       setSavedIds((current) => [...current, result.recipeId!]);
 
       Alert.alert(
-        "Recipe saved!",
-        `${recipe.name} has been saved to your personal recipes.`
+        "Đã lưu công thức!",
+        `Món ${recipe.name} đã được lưu vào sổ tay của bạn.`
       );
     } catch (error) {
       Alert.alert(
-        "Could not save recipe",
+        "Không thể lưu công thức",
         error instanceof Error
           ? error.message
-          : "An unexpected error occurred."
+          : "Đã xảy ra lỗi ngoài dự kiến."
       );
     } finally {
       setSavingIds((current) =>
@@ -122,8 +194,8 @@ export function RecipeResultsScreen() {
   const handleViewRecipe = (recipe: Recipe) => {
     if (!savedIds.includes(recipe.id)) {
       Alert.alert(
-        "Save recipe first",
-        "Please save this recipe before viewing its full details."
+        "Hãy lưu công thức trước",
+        "Vui lòng lưu công thức này trước khi xem chi tiết."
       );
       return;
     }
@@ -138,7 +210,7 @@ export function RecipeResultsScreen() {
   if (loading) {
     return (
       <Screen scroll={false}>
-        <LoadingIndicator label="Creating recipes around your ingredients..." />
+        <LoadingIndicator label="Đang tạo công thức từ nguyên liệu của bạn..." />
       </Screen>
     );
   }
@@ -158,10 +230,10 @@ export function RecipeResultsScreen() {
         </Pressable>
 
         <View style={styles.heading}>
-          <Text style={styles.title}>Recipes made for you</Text>
+          <Text style={styles.title}>Công thức dành riêng cho bạn</Text>
 
           <Text style={styles.description}>
-            Based on {ingredients.length} ingredients and your preferences.
+            Dựa trên {ingredients.length} nguyên liệu và sở thích của bạn.
           </Text>
         </View>
       </View>
@@ -174,10 +246,10 @@ export function RecipeResultsScreen() {
             color={colors.hint}
           />
 
-          <Text style={styles.emptyTitle}>No recipes found</Text>
+          <Text style={styles.emptyTitle}>Không tìm thấy công thức</Text>
 
           <Text style={styles.emptyDescription}>
-            Try again with different ingredients.
+                Hãy thử lại với nguyên liệu hoặc yêu cầu khác.
           </Text>
         </View>
       ) : (
@@ -210,19 +282,19 @@ export function RecipeResultsScreen() {
                         color={colors.success}
                       />
                       <Text style={styles.savedText}>
-                        Saved to your recipes
+                        Đã lưu vào công thức của bạn
                       </Text>
                     </View>
 
                     <PrimaryButton
-                      title="View Recipe"
+                      title="Xem công thức"
                       icon="book-outline"
                       onPress={() => handleViewRecipe(recipe)}
                     />
                   </>
                 ) : (
                   <PrimaryButton
-                    title={isSaving ? "Saving..." : "Save Recipe"}
+                    title={isSaving ? "Đang lưu..." : "Lưu công thức"}
                     icon="bookmark-outline"
                     disabled={isSaving}
                     onPress={() => handleSaveRecipe(recipe)}
@@ -235,7 +307,7 @@ export function RecipeResultsScreen() {
       )}
 
       <SecondaryButton
-        title="Generate Again"
+        title="Tạo lại công thức"
         icon="refresh-outline"
         onPress={generate}
       />

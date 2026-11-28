@@ -33,7 +33,7 @@ export function RegisterScreen() {
       !accepted
     ) {
       setError(
-        "Complete all fields, match your passwords, and accept the terms.",
+        "Vui lòng điền đầy đủ thông tin, xác nhận mật khẩu chính xác và đồng ý với các điều khoản.",
       );
       return;
     }
@@ -50,7 +50,7 @@ export function RegisterScreen() {
 
       if (result.needsEmailConfirmation) {
         setSuccess(
-          "Your account has been created! Please check your email to confirm your account before signing in.",
+          "Tài khoản đã được tạo! Vui lòng kiểm tra email và xác nhận tài khoản trước khi đăng nhập.",
         );
         return;
       }
@@ -60,7 +60,7 @@ export function RegisterScreen() {
       setError(
         err instanceof Error
           ? err.message
-          : "Something went wrong. Please try again.",
+          : "Đã xảy ra lỗi. Vui lòng thử lại.",
       );
     } finally {
       setSubmitting(false);
@@ -69,22 +69,22 @@ export function RegisterScreen() {
 
   return (
     <Screen style={styles.content}>
-      <Text style={styles.title}>Create your account</Text>
+      <Text style={styles.title}>Tạo tài khoản</Text>
 
       <Text style={styles.description}>
-        Save recipes and personalize every recommendation.
+        Lưu công thức và cá nhân hóa từng gợi ý dành cho bạn.
       </Text>
 
       <View style={styles.form}>
         <CustomTextInput
-          label="Full name"
+          label="Họ và tên"
           icon="person-outline"
           value={name}
           onChangeText={setName}
         />
 
         <CustomTextInput
-          label="Email"
+          label="Địa chỉ email"
           icon="mail-outline"
           value={email}
           onChangeText={setEmail}
@@ -93,7 +93,7 @@ export function RegisterScreen() {
         />
 
         <CustomTextInput
-          label="Password"
+          label="Mật khẩu"
           icon="lock-closed-outline"
           value={password}
           onChangeText={setPassword}
@@ -101,7 +101,7 @@ export function RegisterScreen() {
         />
 
         <CustomTextInput
-          label="Confirm password"
+          label="Xác nhận mật khẩu"
           icon="shield-checkmark-outline"
           value={confirm}
           onChangeText={setConfirm}
@@ -119,7 +119,7 @@ export function RegisterScreen() {
           />
 
           <Text style={styles.termsText}>
-            I agree to the Terms of Service and Privacy Policy.
+            Tôi đồng ý với Điều khoản dịch vụ và Chính sách quyền riêng tư.
           </Text>
         </Pressable>
 
@@ -130,15 +130,15 @@ export function RegisterScreen() {
         ) : null}
 
         <PrimaryButton
-          title={submitting ? "Creating Account..." : "Create Account"}
+          title={submitting ? "Đang tạo tài khoản..." : "Tạo tài khoản"}
           onPress={submit}
         />
       </View>
 
       <Pressable onPress={() => router.back()} style={styles.signIn}>
         <Text style={styles.description}>
-          Already have an account?{" "}
-          <Text style={styles.link}>Sign In</Text>
+          Bạn đã có tài khoản?{" "}
+          <Text style={styles.link}>Đăng nhập</Text>
         </Text>
       </Pressable>
     </Screen>

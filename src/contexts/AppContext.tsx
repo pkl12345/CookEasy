@@ -129,8 +129,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const toggleFavorite = async (recipeId: string) => {
     if (!user) {
       Alert.alert(
-        "Login required",
-        "Please log in to save your favorite recipes.",
+        "Cần đăng nhập",
+        "Vui lòng đăng nhập để lưu công thức yêu thích.",
       );
       return;
     }
@@ -169,8 +169,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       );
 
       Alert.alert(
-        "Favorite update failed",
-        "Please try again. Your change could not be saved.",
+        "Không thể cập nhật mục yêu thích",
+        "Vui lòng thử lại. Thay đổi của bạn chưa được lưu.",
       );
     }
   };
@@ -184,7 +184,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         recipeId,
         userId: user?.id ?? "user-demo",
         userName:
-          user?.user_metadata?.full_name ?? "CookEasy User",
+          user?.user_metadata?.full_name ?? "Người dùng CookEasy",
         content,
         createdAt: new Date().toISOString(),
       },

@@ -57,7 +57,7 @@ export async function uploadAvatar(
     if (!response.ok) {
       return {
         avatarUrl: null,
-        error: "Unable to read the selected image.",
+        error: "Không thể đọc ảnh đã chọn.",
       };
     }
 
@@ -119,7 +119,7 @@ export async function uploadAvatar(
       error:
         err instanceof Error
           ? err.message
-          : "Unable to upload avatar.",
+          : "Không thể tải ảnh đại diện lên.",
     };
   }
 }

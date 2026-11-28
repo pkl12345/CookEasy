@@ -61,6 +61,13 @@ export interface UserPreferences {
   preferredCuisine: string[];
   defaultServings: number;
   maximumCookingTime: number;
+  preferredRegion?: "Bắc" | "Trung" | "Nam" | null;
+  tastePreferences?: {
+    spicy: number;
+    salty: number;
+    sweet: number;
+  };
+  specialRequirements?: string;
 }
 
 export interface RecipeGenerationRequest {

@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors, radius, shadows, spacing, typography } from "@/constants/theme";
+import { localizeLabel } from "@/lib/locale";
 import { Recipe, RecipeInstruction } from "@/types";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
@@ -167,7 +168,7 @@ export function SearchBar({
   value,
   onChangeText,
   onFilter,
-  placeholder = "Search recipes or ingredients...",
+  placeholder = "Tìm công thức hoặc nguyên liệu...",
 }: {
   value: string;
   onChangeText: (value: string) => void;
@@ -186,7 +187,7 @@ export function SearchBar({
         returnKeyType="search"
       />
       {onFilter ? (
-        <Pressable accessibilityLabel="Open filters" onPress={onFilter} hitSlop={8}>
+        <Pressable accessibilityLabel="Mở bộ lọc" onPress={onFilter} hitSlop={8}>
           <Ionicons name="options-outline" size={22} color={colors.primaryDark} />
         </Pressable>
       ) : null}
@@ -238,7 +239,7 @@ export function IngredientChip({ label, onRemove }: { label: string; onRemove?: 
     <View style={styles.ingredientChip}>
       <Text style={styles.ingredientChipText}>{label}</Text>
       {onRemove ? (
-        <Pressable accessibilityLabel={`Remove ${label}`} onPress={onRemove} hitSlop={6}>
+        <Pressable accessibilityLabel={`Xóa ${label}`} onPress={onRemove} hitSlop={6}>
           <Ionicons name="close-circle" size={18} color={colors.primaryDark} />
         </Pressable>
       ) : null}
@@ -259,13 +260,13 @@ export function IngredientInput({ onAdd }: { onAdd: (name: string) => void }) {
       <TextInput
         value={value}
         onChangeText={setValue}
-        placeholder="e.g. tomatoes, eggs, basil"
+        placeholder="Ví dụ: cà chua, trứng, húng quế"
         placeholderTextColor={colors.hint}
         style={styles.ingredientTextInput}
         onSubmitEditing={submit}
         returnKeyType="done"
       />
-      <Pressable onPress={submit} accessibilityLabel="Add ingredient" style={styles.addButton}>
+      <Pressable onPress={submit} accessibilityLabel="Thêm nguyên liệu" style={styles.addButton}>
         <Ionicons name="add" size={24} color={colors.surface} />
       </Pressable>
     </View>
@@ -285,7 +286,7 @@ export function UserAvatar({
     return (
       <Image
         source={{ uri }}
-        accessibilityLabel={`${name}'s avatar`}
+        accessibilityLabel={`Ảnh đại diện của ${name}`}
         style={{ width: size, height: size, borderRadius: size / 2 }}
       />
     );
@@ -324,7 +325,7 @@ export function CategoryCard({
         <Ionicons name={icon} color={colors.primaryDark} size={23} />
       </View>
       <Text numberOfLines={1} style={styles.categoryText}>
-        {title}
+        {localizeLabel(title)}
       </Text>
     </Pressable>
   );
@@ -352,10 +353,22 @@ export function RecipeCard({
         pressed && styles.pressed,
       ]}
     >
-      <Image
-        source={{ uri: recipe.imageUrl }}
-        style={[styles.recipeImage, horizontal && styles.recipeImageHorizontal]}
-      />
+      {recipe.imageUrl ? (
+        <Image
+          source={{ uri: recipe.imageUrl }}
+          style={[styles.recipeImage, horizontal && styles.recipeImageHorizontal]}
+        />
+      ) : (
+        <View
+          style={[
+            styles.recipeImage,
+            styles.recipeImageFallback,
+            horizontal && styles.recipeImageHorizontal,
+          ]}
+        >
+          <Ionicons name="restaurant-outline" size={38} color={colors.hint} />
+        </View>
+      )}
       <View style={styles.recipeContent}>
         <View style={styles.recipeTitleRow}>
           <Text numberOfLines={2} style={styles.recipeTitle}>
@@ -364,7 +377,7 @@ export function RecipeCard({
           <Pressable
             onPress={onFavorite}
             hitSlop={10}
-            accessibilityLabel={favorite ? "Remove favorite" : "Save favorite"}
+            accessibilityLabel={favorite ? "Bỏ khỏi mục yêu thích" : "Lưu vào mục yêu thích"}
           >
             <Ionicons
               name={favorite ? "heart" : "heart-outline"}
@@ -375,8 +388,8 @@ export function RecipeCard({
         </View>
         <View style={styles.metaRow}>
           <RatingDisplay value={recipe.rating ?? 0} />
-          <Text style={styles.metaText}>• {recipe.totalTime} min</Text>
-          <Text style={styles.metaText}>• {recipe.difficulty}</Text>
+          <Text style={styles.metaText}>• {recipe.totalTime} phút</Text>
+          <Text style={styles.metaText}>• {localizeLabel(recipe.difficulty)}</Text>
         </View>
       </View>
     </Pressable>
@@ -404,7 +417,7 @@ export function FeaturedRecipeCard({
       <View style={styles.featuredFavorite}>
         <IconButton
           icon={favorite ? "heart" : "heart-outline"}
-          label="Toggle favorite"
+          label="Bật/tắt yêu thích"
           onPress={onFavorite}
           active={favorite}
           light={!favorite}
@@ -414,8 +427,8 @@ export function FeaturedRecipeCard({
         <Text style={styles.featuredTitle}>{recipe.name}</Text>
         <View style={styles.featuredMeta}>
           <Ionicons name="time-outline" color={colors.surface} size={16} />
-          <Text style={styles.featuredMetaText}>{recipe.totalTime} min</Text>
-          <Text style={styles.featuredMetaText}>• {recipe.difficulty}</Text>
+          <Text style={styles.featuredMetaText}>{recipe.totalTime} phút</Text>
+          <Text style={styles.featuredMetaText}>• {localizeLabel(recipe.difficulty)}</Text>
         </View>
       </View>
     </Pressable>
@@ -435,11 +448,11 @@ export function AIAssistantBanner({ onPress }: { onPress: () => void }) {
         <Ionicons name="sparkles" size={23} color={colors.orange} />
       </View>
       <View style={styles.aiCopy}>
-        <Text style={styles.aiEyebrow}>AI COOKING ASSISTANT</Text>
-        <Text style={styles.aiTitle}>What’s in your fridge?</Text>
-        <Text style={styles.aiDescription}>Turn your ingredients into delicious meals.</Text>
+        <Text style={styles.aiEyebrow}>TRỢ LÝ NẤU ĂN AI</Text>
+        <Text style={styles.aiTitle}>Tủ lạnh nhà bạn có gì?</Text>
+        <Text style={styles.aiDescription}>Biến nguyên liệu sẵn có thành món ngon.</Text>
         <Pressable onPress={onPress} style={styles.aiButton}>
-          <Text style={styles.aiButtonText}>Start Cooking</Text>
+          <Text style={styles.aiButtonText}>Bắt đầu nấu</Text>
           <Ionicons name="arrow-forward" color={colors.primaryDark} size={17} />
         </Pressable>
       </View>
@@ -459,7 +472,7 @@ export function CookingStepCard({ step, number }: { step: RecipeInstruction; num
           <Text style={styles.stepTitle}>{step.title}</Text>
           <Text style={styles.stepDescription}>{step.description}</Text>
           {step.duration ? (
-            <Text style={styles.stepDuration}>{step.duration} minutes</Text>
+            <Text style={styles.stepDuration}>{step.duration} phút</Text>
           ) : null}
         </View>
       </View>
@@ -477,7 +490,7 @@ export function CookingStepCard({ step, number }: { step: RecipeInstruction; num
 }
 
 export function LoadingIndicator({
-  label = "Preparing something delicious...",
+  label = "Đang chuẩn bị món ngon...",
 }: {
   label?: string;
 }) {
@@ -520,9 +533,9 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
   return (
     <EmptyState
       icon="alert-circle-outline"
-      title="Something went wrong"
-      description="We couldn’t load this content. Please try again."
-      action="Try Again"
+      title="Đã xảy ra lỗi"
+      description="Không thể tải nội dung này. Vui lòng thử lại."
+      action="Thử lại"
       onAction={onRetry}
     />
   );
@@ -546,7 +559,7 @@ export function BottomSheet({
           <View style={styles.sheetHandle} />
           <View style={styles.sheetHeader}>
             <Text style={styles.sectionTitle}>{title}</Text>
-            <IconButton icon="close" label="Close" onPress={onClose} />
+            <IconButton icon="close" label="Đóng" onPress={onClose} />
           </View>
           {children}
         </Pressable>
@@ -577,7 +590,7 @@ export function ConfirmationDialog({
           <Text style={styles.sectionTitle}>{title}</Text>
           <Text style={styles.dialogDescription}>{description}</Text>
           <View style={styles.dialogActions}>
-            <SecondaryButton title="Cancel" onPress={onCancel} style={styles.dialogButton} />
+            <SecondaryButton title="Hủy" onPress={onCancel} style={styles.dialogButton} />
             <PrimaryButton title={confirmLabel} onPress={onConfirm} style={styles.dialogButton} />
           </View>
         </View>
@@ -742,6 +755,7 @@ const styles = StyleSheet.create({
   },
   recipeCardHorizontal: { width: 238 },
   recipeImage: { width: "100%", height: 172, backgroundColor: colors.input },
+  recipeImageFallback: { alignItems: "center", justifyContent: "center" },
   recipeImageHorizontal: { height: 136 },
   recipeContent: { padding: spacing.sm, gap: spacing.xs },
   recipeTitleRow: { flexDirection: "row", alignItems: "flex-start", gap: spacing.xs },

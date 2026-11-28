@@ -61,33 +61,33 @@ export function FavoritesScreen() {
   return (
     <Screen>
       <View style={styles.heading}>
-        <Text style={styles.title}>Favorites</Text>
+        <Text style={styles.title}>Món yêu thích</Text>
         <Text style={styles.description}>
           {saved.length
-            ? `${saved.length} saved recipes`
-            : "Your personal cookbook"}
+            ? `${saved.length} công thức đã lưu`
+            : "Sổ tay nấu ăn của bạn"}
         </Text>
       </View>
 
       {loading || authLoading ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.statusText}>Loading favorites...</Text>
+          <Text style={styles.statusText}>Đang tải món yêu thích...</Text>
         </View>
       ) : error ? (
         <EmptyState
           icon="alert-circle-outline"
-          title="Unable to load favorites"
+          title="Không thể tải món yêu thích"
           description={error}
-          action="Try Again"
+          action="Thử lại"
           onAction={loadRecipes}
         />
       ) : !user ? (
         <EmptyState
           icon="person-outline"
-          title="Login to see your favorites"
-          description="Sign in to access your personal cookbook."
-          action="Login"
+          title="Đăng nhập để xem món yêu thích"
+          description="Đăng nhập để xem sổ tay nấu ăn của bạn."
+          action="Đăng nhập"
           onAction={() => router.push("/(auth)/login")}
         />
       ) : saved.length ? (
@@ -105,9 +105,9 @@ export function FavoritesScreen() {
       ) : (
         <EmptyState
           icon="heart-outline"
-          title="Save meals you love"
-          description="Tap the heart on any recipe to keep it close for later."
-          action="Discover Recipes"
+          title="Lưu những món bạn yêu thích"
+          description="Chạm vào biểu tượng trái tim trên công thức để lưu lại."
+          action="Khám phá công thức"
           onAction={() => router.push("/(tabs)/discover")}
         />
       )}

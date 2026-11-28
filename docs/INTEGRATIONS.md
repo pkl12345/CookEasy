@@ -1,51 +1,49 @@
 # CookEasy AI integration guide
 
-The current app is intentionally offline-first and uses realistic mock services. Firebase and Gemini are **not connected**, and the app requires no API keys to run.
+## AI recipe generation
 
-## Service boundaries
+Recipe generation runs through the authenticated Supabase Edge Function
+`generate-recipes`. The app calls it via `src/services/aiRecipeService.ts`; the
+function validates the request and response and calls Gemini server-side.
 
-The interfaces in `src/services/contracts.ts` define the integration points:
+The function requires a signed-in Supabase user. It accepts ingredients,
+servings, maximum cooking time, difficulty, cuisine, region, taste preferences,
+dietary preferences, and the user's special requirements.
 
-- `AuthService` for Firebase Authentication
-- `RecipeService` for Cloud Firestore recipe queries
-- `IngredientRecognitionService` for image analysis
-- `AIRecipeService` for Gemini recipe generation
+### Configure and deploy
 
-Local implementations live in `src/services/mockServices.ts`. Replace them through dependency injection rather than calling a provider directly from a screen.
+1. Create a Gemini API key in Google AI Studio.
+2. In the Supabase Dashboard, open **Edge Functions → Secrets** and add
+   `GEMINI_API_KEY`. Optionally add `GEMINI_MODEL`; the default is
+   `gemini-3.5-flash-lite`.
+3. Link this repository to the Supabase project with the Supabase CLI, then
+   deploy from the repository root:
 
-## Firebase
+   ```text
+   supabase link --project-ref <your-project-ref>
+   supabase functions deploy generate-recipes
+   ```
 
-When Firebase is introduced:
+4. Ensure the app has `EXPO_PUBLIC_SUPABASE_URL` and
+   `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` configured.
 
-1. Add the Expo-compatible Firebase JavaScript SDK.
-2. Store public Firebase project configuration in `EXPO_PUBLIC_FIREBASE_*` variables.
-3. Create a single initialization module under `src/services/firebase/`.
-4. Add Firestore converters for the interfaces in `src/types/index.ts`.
-5. Preserve ISO date conversion at the service boundary so UI components do not depend on Firestore timestamp types.
-6. Apply Firestore and Storage security rules before enabling writes.
+Never put `GEMINI_API_KEY` in the app, source control, or an `EXPO_PUBLIC_*`
+variable. The function's `verify_jwt` setting is enabled, and it also verifies
+the user with Supabase Auth.
 
-Recommended future variables:
+The function returns up to three Vietnamese recipes in the app's recipe shape.
+It rejects generated recipes that introduce ingredients not present in the
+request, exceed the requested time, or do not match servings/difficulty.
+AI-generated recipes are suggestions, not medical or allergy-safety guarantees;
+users must verify packaged-product labels and preparation practices.
 
-```text
-EXPO_PUBLIC_FIREBASE_API_KEY
-EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN
-EXPO_PUBLIC_FIREBASE_PROJECT_ID
-EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET
-EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
-EXPO_PUBLIC_FIREBASE_APP_ID
-```
+## Other services
 
-## Gemini
+`src/services/contracts.ts` defines the app service interfaces. Mock recipe
+listing and ingredient recognition remain in `src/services/mockServices.ts`.
+Ingredient image recognition invokes a separate `recognize-ingredients` Edge
+Function.
 
-Do not ship a Gemini secret in the Android bundle or an `EXPO_PUBLIC_*` variable. Add a trusted server endpoint (for example, a Firebase callable function) that:
-
-1. Authenticates the app user.
-2. Validates and rate-limits requests.
-3. Holds the Gemini key server-side.
-4. Returns schema-validated ingredient or recipe data.
-
-The future server environment can use `GEMINI_API_KEY`. The mobile app should only receive the server endpoint configuration and should implement `IngredientRecognitionService` and `AIRecipeService` against that endpoint.
-
-## Local persistence
-
-Favorites currently persist with AsyncStorage. Move them to a user-owned Firestore subcollection when cross-device synchronization is required, while retaining AsyncStorage as an optional cache.
+Favorites currently persist with AsyncStorage. Move them to a user-owned
+Supabase table when cross-device synchronization is required, while retaining
+AsyncStorage as an optional cache.

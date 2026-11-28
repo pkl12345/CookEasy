@@ -56,7 +56,7 @@ export function ResetPasswordScreen() {
         setError(
           err instanceof Error
             ? err.message
-            : "Unable to verify the recovery link."
+            : "Không thể xác minh liên kết khôi phục."
         );
       } finally {
         if (active) setVerifying(false);
@@ -74,12 +74,12 @@ export function ResetPasswordScreen() {
     setError("");
 
     if (password.length < 6) {
-      setError("Password must contain at least 6 characters.");
+      setError("Mật khẩu phải có ít nhất 6 ký tự.");
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError("Mật khẩu xác nhận không khớp.");
       return;
     }
 
@@ -98,7 +98,7 @@ export function ResetPasswordScreen() {
       setError(
         err instanceof Error
           ? err.message
-          : "Unable to update your password. Please try again."
+          : "Không thể cập nhật mật khẩu. Vui lòng thử lại."
       );
     } finally {
       setSubmitting(false);
@@ -108,9 +108,9 @@ export function ResetPasswordScreen() {
   if (verifying) {
     return (
       <Screen style={styles.content}>
-        <Text style={styles.title}>Verifying your link...</Text>
+        <Text style={styles.title}>Đang xác minh liên kết...</Text>
         <Text style={styles.description}>
-          Please wait while we verify your password recovery request.
+          Vui lòng chờ trong khi chúng tôi xác minh yêu cầu khôi phục mật khẩu.
         </Text>
       </Screen>
     );
@@ -119,14 +119,13 @@ export function ResetPasswordScreen() {
   if (completed) {
     return (
       <Screen style={styles.content}>
-        <Text style={styles.title}>Password updated!</Text>
+        <Text style={styles.title}>Đã cập nhật mật khẩu!</Text>
         <Text style={styles.description}>
-          Your password has been changed successfully. You can now sign in
-          with your new password.
+          Mật khẩu đã được thay đổi thành công. Bạn có thể đăng nhập bằng mật khẩu mới.
         </Text>
 
         <PrimaryButton
-          title="Back to Sign In"
+          title="Quay lại đăng nhập"
           onPress={() => router.replace("/(auth)/login")}
         />
       </Screen>
@@ -136,18 +135,18 @@ export function ResetPasswordScreen() {
   if (!verified) {
     return (
       <Screen style={styles.content}>
-        <Text style={styles.title}>Invalid recovery link</Text>
+        <Text style={styles.title}>Liên kết khôi phục không hợp lệ</Text>
         <Text style={styles.description}>
-          {error || "This recovery link may have expired."}
+          {error || "Liên kết khôi phục có thể đã hết hạn."}
         </Text>
 
         <PrimaryButton
-          title="Request a New Link"
+          title="Yêu cầu liên kết mới"
           onPress={() => router.replace("/(auth)/forgot-password")}
         />
 
         <SecondaryButton
-          title="Back to Sign In"
+          title="Quay lại đăng nhập"
           onPress={() => router.replace("/(auth)/login")}
         />
       </Screen>
@@ -156,15 +155,15 @@ export function ResetPasswordScreen() {
 
   return (
     <Screen style={styles.content}>
-      <Text style={styles.title}>Create New Password</Text>
+      <Text style={styles.title}>Tạo mật khẩu mới</Text>
 
       <Text style={styles.description}>
-        Enter your new password below. Use at least 6 characters.
+        Nhập mật khẩu mới bên dưới. Mật khẩu cần có ít nhất 6 ký tự.
       </Text>
 
       <View style={styles.form}>
         <CustomTextInput
-          label="New Password"
+          label="Mật khẩu mới"
           icon="lock-closed-outline"
           value={password}
           onChangeText={setPassword}
@@ -173,7 +172,7 @@ export function ResetPasswordScreen() {
         />
 
         <CustomTextInput
-          label="Confirm New Password"
+          label="Xác nhận mật khẩu mới"
           icon="lock-closed-outline"
           value={confirmPassword}
           onChangeText={setConfirmPassword}
@@ -184,7 +183,7 @@ export function ResetPasswordScreen() {
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
         <PrimaryButton
-          title={submitting ? "Updating..." : "Update Password"}
+          title={submitting ? "Đang cập nhật..." : "Cập nhật mật khẩu"}
           onPress={handleUpdatePassword}
           disabled={submitting}
         />

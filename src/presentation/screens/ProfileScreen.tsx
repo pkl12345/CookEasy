@@ -21,11 +21,11 @@ import { useApp } from "@/contexts/AppContext";
 import { getProfile } from "@/services/profileService";
 
 const settings = [
-  { title: "Edit Profile", icon: "create-outline" as const },
-  { title: "My Favorites", icon: "heart-outline" as const },
-  { title: "Dietary Preferences", icon: "leaf-outline" as const },
-  { title: "Account Settings", icon: "settings-outline" as const },
-  { title: "About CookEasy AI", icon: "information-circle-outline" as const },
+  { key: "edit-profile", title: "Chỉnh sửa hồ sơ", icon: "create-outline" as const },
+  { key: "favorites", title: "Món yêu thích", icon: "heart-outline" as const },
+  { key: "dietary-preferences", title: "Chế độ ăn", icon: "leaf-outline" as const },
+  { key: "account-settings", title: "Cài đặt tài khoản", icon: "settings-outline" as const },
+  { key: "about", title: "Về CookEasy AI", icon: "information-circle-outline" as const },
 ];
 
 export function ProfileScreen() {
@@ -35,7 +35,7 @@ export function ProfileScreen() {
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  const [displayName, setDisplayName] = useState("CookEasy User");
+  const [displayName, setDisplayName] = useState("Người dùng CookEasy");
   const [email, setEmail] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -47,7 +47,7 @@ export function ProfileScreen() {
 
       const loadProfile = async () => {
         if (!user) {
-          setDisplayName("CookEasy User");
+          setDisplayName("Người dùng CookEasy");
           setEmail("");
           setAvatarUrl(null);
           setLoadingProfile(false);
@@ -66,7 +66,7 @@ export function ProfileScreen() {
               user.user_metadata?.full_name ??
               user.user_metadata?.display_name ??
               user.email?.split("@")[0] ??
-              "CookEasy User"
+              "Người dùng CookEasy"
           );
 
           setAvatarUrl(
@@ -81,7 +81,7 @@ export function ProfileScreen() {
             user.user_metadata?.full_name ??
               user.user_metadata?.display_name ??
               user.email?.split("@")[0] ??
-              "CookEasy User"
+              "Người dùng CookEasy"
           );
 
           setAvatarUrl(user.user_metadata?.avatar_url ?? null);
@@ -101,20 +101,20 @@ export function ProfileScreen() {
     }, [user])
   );
 
-  const openSetting = (title: string) => {
-    if (title === "My Favorites") {
+  const openSetting = (key: string) => {
+    if (key === "favorites") {
       router.push("/(tabs)/favorites");
       return;
     }
 
-    if (title === "Edit Profile") {
+    if (key === "edit-profile") {
       router.push("/edit-profile");
       return;
     }
 
     Alert.alert(
-      title,
-      "This feature will be connected in a future update."
+      settings.find((item) => item.key === key)?.title ?? "Thông tin",
+      "Tính năng này sẽ được bổ sung trong bản cập nhật sau."
     );
   };
 
@@ -127,7 +127,7 @@ export function ProfileScreen() {
       const result = await signOut();
 
       if (result.error) {
-        Alert.alert("Log Out Failed", result.error);
+        Alert.alert("Đăng xuất không thành công", result.error);
         return;
       }
 
@@ -135,8 +135,8 @@ export function ProfileScreen() {
       router.replace("/(auth)/login");
     } catch {
       Alert.alert(
-        "Error",
-        "Something went wrong while logging out. Please try again."
+        "Đã xảy ra lỗi",
+        "Không thể đăng xuất. Vui lòng thử lại."
       );
     } finally {
       setLoggingOut(false);
@@ -145,7 +145,7 @@ export function ProfileScreen() {
 
   return (
     <Screen>
-      <Text style={styles.title}>Profile</Text>
+      <Text style={styles.title}>Hồ sơ cá nhân</Text>
 
       <View style={styles.profileCard}>
         {loadingProfile ? (
@@ -176,7 +176,7 @@ export function ProfileScreen() {
         {settings.map((item, index) => (
           <Pressable
             key={item.title}
-            onPress={() => openSetting(item.title)}
+            onPress={() => openSetting(item.key)}
             style={[
               styles.setting,
               index < settings.length - 1 && styles.settingBorder,
@@ -214,15 +214,15 @@ export function ProfileScreen() {
         />
 
         <Text style={styles.logoutText}>
-          Log Out
+          Đăng xuất
         </Text>
       </Pressable>
 
       <ConfirmationDialog
         visible={logoutOpen}
-        title="Log out?"
-        description="You can sign back in anytime to access your saved recipes."
-        confirmLabel={loggingOut ? "Logging Out..." : "Log Out"}
+        title="Đăng xuất?"
+        description="Bạn có thể đăng nhập lại bất cứ lúc nào để xem các công thức đã lưu."
+        confirmLabel={loggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
         onCancel={() => {
           if (!loggingOut) {
             setLogoutOpen(false);

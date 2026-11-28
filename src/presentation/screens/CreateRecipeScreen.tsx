@@ -5,6 +5,7 @@ import { useState } from "react";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "@/lib/supabase";
 import { saveRecipe } from "@/services/recipeService";
+import { localizeLabel, localizeUnit } from "@/lib/locale";
 import {
   Alert,
   Image,
@@ -93,7 +94,7 @@ export function CreateRecipeScreen() {
     const name = ingredientName.trim();
 
     if (!name) {
-      Alert.alert("Missing ingredient", "Please enter an ingredient name.");
+      Alert.alert("Thiếu nguyên liệu", "Vui lòng nhập tên nguyên liệu.");
       return;
     }
 
@@ -154,8 +155,8 @@ export function CreateRecipeScreen() {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
         if (!permission.granted) {
           Alert.alert(
-            "Permission required",
-            "Please allow camera access to take a recipe photo."
+            "Cần cấp quyền",
+            "Vui lòng cho phép truy cập máy ảnh để chụp ảnh món ăn."
           );
           return null;
         }
@@ -163,8 +164,8 @@ export function CreateRecipeScreen() {
         const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
         if (!permission.granted) {
           Alert.alert(
-            "Permission required",
-            "Please allow photo library access to choose an image."
+            "Cần cấp quyền",
+            "Vui lòng cho phép truy cập thư viện ảnh để chọn ảnh."
           );
           return null;
         }
@@ -194,8 +195,8 @@ export function CreateRecipeScreen() {
       return selectedAsset.uri;
     } catch (error) {
       Alert.alert(
-        "Image error",
-        error instanceof Error ? error.message : "Could not select this image."
+        "Lỗi hình ảnh",
+        error instanceof Error ? error.message : "Không thể chọn ảnh này."
       );
       return null;
     }
@@ -237,7 +238,7 @@ export function CreateRecipeScreen() {
   const uploadRecipeImage = async (uri: string, userId: string, label: string) => {
     const response = await fetch(uri);
     if (!response.ok) {
-      throw new Error("Could not read the selected image.");
+      throw new Error("Không thể đọc ảnh đã chọn.");
     }
 
     const blob = await response.blob();
@@ -271,26 +272,26 @@ export function CreateRecipeScreen() {
     if (isSaving) return;
 
     if (!title.trim()) {
-      Alert.alert("Missing information", "Please enter the recipe name.");
+      Alert.alert("Thiếu thông tin", "Vui lòng nhập tên công thức.");
       return;
     }
 
     if (ingredients.length === 0) {
-      Alert.alert("Missing ingredients", "Please add at least one ingredient.");
+      Alert.alert("Thiếu nguyên liệu", "Vui lòng thêm ít nhất một nguyên liệu.");
       return;
     }
 
     if (steps.some((step) => !step.instruction.trim())) {
       Alert.alert(
-        "Incomplete instructions",
-        "Please complete all cooking steps."
+        "Hướng dẫn chưa hoàn tất",
+        "Vui lòng điền đầy đủ các bước chế biến."
       );
       return;
     }
 
     const totalCookingTime = Number(cookingTime);
     if (!Number.isFinite(totalCookingTime) || totalCookingTime <= 0) {
-      Alert.alert("Invalid cooking time", "Please enter a cooking time greater than 0.");
+      Alert.alert("Thời gian nấu không hợp lệ", "Vui lòng nhập thời gian nấu lớn hơn 0.");
       return;
     }
 
@@ -300,7 +301,7 @@ export function CreateRecipeScreen() {
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError) throw authError;
       if (!authData.user) {
-        Alert.alert("Sign in required", "Please sign in before saving your recipe.");
+        Alert.alert("Cần đăng nhập", "Vui lòng đăng nhập trước khi lưu công thức.");
         return;
       }
 
@@ -340,7 +341,7 @@ export function CreateRecipeScreen() {
         }),
         instructions: steps.map((step, index) => ({
           id: step.id,
-          title: `Step ${index + 1}`,
+          title: `Bước ${index + 1}`,
           description: step.instruction.trim(),
           duration: step.duration.trim() ? Number(step.duration) : undefined,
           imageUrl: stepImageUrls[index],
@@ -364,21 +365,21 @@ export function CreateRecipeScreen() {
         });
 
         if (saveError || !recipeId) {
-        throw new Error(saveError ?? "Could not save recipe.");
+        throw new Error(saveError ?? "Không thể lưu công thức.");
        }
 
       Alert.alert(
-        isPublic ? "Recipe published!" : "Recipe saved!",
+        isPublic ? "Đã đăng công thức!" : "Đã lưu công thức!",
         isPublic
-          ? "Your recipe is now available for everyone to discover."
-          : "Your private recipe has been saved successfully."
+          ? "Mọi người hiện có thể khám phá công thức của bạn."
+          : "Công thức riêng tư của bạn đã được lưu thành công."
       );
       router.back();
     } catch (error) {
       console.error("Save recipe error:", error);
       Alert.alert(
-        "Could not save recipe",
-        error instanceof Error ? error.message : "Please try again."
+        "Không thể lưu công thức",
+        error instanceof Error ? error.message : "Vui lòng thử lại."
       );
     } finally {
       setIsSaving(false);
@@ -398,9 +399,9 @@ export function CreateRecipeScreen() {
         </View>
 
         <View style={styles.headingCopy}>
-          <Text style={styles.title}>Create Your Recipe</Text>
+          <Text style={styles.title}>Tạo công thức</Text>
           <Text style={styles.description}>
-            Share your favorite dishes with everyone.
+            Chia sẻ những món ăn yêu thích của bạn với mọi người.
           </Text>
         </View>
       </View>
@@ -413,14 +414,14 @@ export function CreateRecipeScreen() {
           color={colors.warning}
         />
         <Text style={styles.tipText}>
-          Add your ingredients and cooking instructions step by step.
-          Your recipe will be ready to share!
+          Thêm nguyên liệu và hướng dẫn chế biến theo từng bước.
+          Công thức của bạn sẽ sẵn sàng để chia sẻ!
         </Text>
       </View>
 
       {/* Cover photo */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Recipe photo</Text>
+        <Text style={styles.sectionTitle}>Ảnh món ăn</Text>
 
         {coverImage ? (
           <View style={styles.coverPreviewContainer}>
@@ -430,7 +431,7 @@ export function CreateRecipeScreen() {
             />
             <View style={styles.coverOverlay}>
               <Ionicons name="checkmark-circle" size={18} color="#FFFFFF" />
-              <Text style={styles.coverOverlayText}>Photo selected</Text>
+              <Text style={styles.coverOverlayText}>Đã chọn ảnh</Text>
             </View>
           </View>
         ) : (
@@ -446,10 +447,10 @@ export function CreateRecipeScreen() {
               />
             </View>
             <Text style={styles.uploadTitle}>
-              Add a beautiful food photo
+              Thêm ảnh món ăn hấp dẫn
             </Text>
             <Text style={styles.helper}>
-              Choose from gallery or take a photo
+              Chọn ảnh từ thư viện hoặc chụp ảnh mới
             </Text>
             <View style={styles.uploadButton}>
               <Ionicons
@@ -457,7 +458,7 @@ export function CreateRecipeScreen() {
                 size={17}
                 color={colors.primaryDark}
               />
-              <Text style={styles.uploadButtonText}>Choose Photo</Text>
+              <Text style={styles.uploadButtonText}>Chọn ảnh</Text>
             </View>
           </Pressable>
         )}
@@ -465,14 +466,14 @@ export function CreateRecipeScreen() {
         <View style={styles.photoActions}>
           <View style={styles.photoAction}>
             <SecondaryButton
-              title="Gallery"
+              title="Thư viện ảnh"
               icon="images-outline"
               onPress={() => chooseCoverImage("gallery")}
             />
           </View>
           <View style={styles.photoAction}>
             <SecondaryButton
-              title="Take Photo"
+              title="Chụp ảnh"
               icon="camera-outline"
               onPress={() => chooseCoverImage("camera")}
             />
@@ -485,7 +486,7 @@ export function CreateRecipeScreen() {
             onPress={removeCoverImage}
           >
             <Ionicons name="trash-outline" size={16} color={colors.error} />
-            <Text style={styles.removePhotoText}>Remove cover photo</Text>
+            <Text style={styles.removePhotoText}>Xóa ảnh bìa</Text>
           </Pressable>
         ) : null}
       </View>
@@ -494,26 +495,26 @@ export function CreateRecipeScreen() {
       <View style={styles.section}>
         <SectionHeading
           icon="document-text-outline"
-          title="Basic information"
+          title="Thông tin cơ bản"
         />
 
-        <FieldLabel title="Recipe name" required />
+        <FieldLabel title="Tên công thức" required />
 
         <TextInput
           value={title}
           onChangeText={setTitle}
-          placeholder="e.g. Vietnamese Beef Pho"
+          placeholder="Ví dụ: Phở bò"
           placeholderTextColor={colors.hint}
           style={styles.input}
           maxLength={100}
         />
 
-        <FieldLabel title="Description" />
+        <FieldLabel title="Mô tả" />
 
         <TextInput
           value={description}
           onChangeText={setDescription}
-          placeholder="Tell everyone what makes this dish special..."
+          placeholder="Giới thiệu điều đặc biệt về món ăn này..."
           placeholderTextColor={colors.hint}
           multiline
           textAlignVertical="top"
@@ -528,13 +529,13 @@ export function CreateRecipeScreen() {
 
       {/* Category */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Category</Text>
+        <Text style={styles.sectionTitle}>Danh mục</Text>
 
         <View style={styles.chipWrap}>
           {categories.map((item) => (
             <FilterChip
               key={item}
-              label={item}
+              label={localizeLabel(item)}
               selected={category === item}
               onPress={() => setCategory(item)}
             />
@@ -546,10 +547,10 @@ export function CreateRecipeScreen() {
       <View style={styles.section}>
         <SectionHeading
           icon="time-outline"
-          title="Cooking details"
+          title="Thông tin chế biến"
         />
 
-        <FieldLabel title="Cooking time (minutes)" />
+        <FieldLabel title="Thời gian nấu (phút)" />
 
         <TextInput
           value={cookingTime}
@@ -562,20 +563,20 @@ export function CreateRecipeScreen() {
           style={styles.input}
         />
 
-        <FieldLabel title="Difficulty" />
+        <FieldLabel title="Độ khó" />
 
         <View style={styles.chipWrap}>
           {difficulties.map((item) => (
             <FilterChip
               key={item}
-              label={item}
+              label={localizeLabel(item)}
               selected={difficulty === item}
               onPress={() => setDifficulty(item)}
             />
           ))}
         </View>
 
-        <FieldLabel title="Servings" />
+        <FieldLabel title="Khẩu phần" />
 
         <View style={styles.counter}>
           <Pressable
@@ -602,7 +603,7 @@ export function CreateRecipeScreen() {
             />
           </Pressable>
 
-          <Text style={styles.helper}>people</Text>
+          <Text style={styles.helper}>người</Text>
         </View>
       </View>
 
@@ -610,26 +611,26 @@ export function CreateRecipeScreen() {
       <View style={styles.section}>
         <SectionHeading
           icon="basket-outline"
-          title="Ingredients"
+          title="Nguyên liệu"
         />
 
         <Text style={styles.helper}>
-          Add all ingredients with their quantities and units.
+          Thêm đầy đủ nguyên liệu cùng định lượng và đơn vị.
         </Text>
 
-        <FieldLabel title="Ingredient name" required />
+        <FieldLabel title="Tên nguyên liệu" required />
 
         <TextInput
           value={ingredientName}
           onChangeText={setIngredientName}
-          placeholder="e.g. Beef"
+          placeholder="Ví dụ: thịt bò"
           placeholderTextColor={colors.hint}
           style={styles.input}
         />
 
         <View style={styles.ingredientRow}>
           <View style={styles.quantityField}>
-            <FieldLabel title="Quantity" />
+            <FieldLabel title="Số lượng" />
             <TextInput
               value={ingredientQuantity}
               onChangeText={setIngredientQuantity}
@@ -640,7 +641,7 @@ export function CreateRecipeScreen() {
           </View>
 
           <View style={styles.unitField}>
-            <FieldLabel title="Unit" />
+            <FieldLabel title="Đơn vị" />
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -664,7 +665,7 @@ export function CreateRecipeScreen() {
                           styles.unitTextSelected,
                       ]}
                     >
-                      {unit}
+                      {localizeUnit(unit)}
                     </Text>
                   </Pressable>
                 )
@@ -674,7 +675,7 @@ export function CreateRecipeScreen() {
         </View>
 
         <SecondaryButton
-          title="Add Ingredient"
+          title="Thêm nguyên liệu"
           icon="add-circle-outline"
           onPress={addIngredient}
         />
@@ -694,7 +695,7 @@ export function CreateRecipeScreen() {
                   <Text style={styles.helper}>
                     {item.quantity
                       ? `${item.quantity} ${item.unit}`
-                      : "Quantity not specified"}
+                      : "Chưa có định lượng"}
                   </Text>
                 </View>
 
@@ -718,11 +719,11 @@ export function CreateRecipeScreen() {
       <View style={styles.section}>
         <SectionHeading
           icon="list-outline"
-          title="Cooking instructions"
+          title="Cách chế biến"
         />
 
         <Text style={styles.helper}>
-          Describe each step clearly so others can follow your recipe.
+          Mô tả rõ từng bước để mọi người có thể làm theo công thức.
         </Text>
 
         {steps.map((step, index) => (
@@ -735,7 +736,7 @@ export function CreateRecipeScreen() {
               </View>
 
               <Text style={styles.stepTitle}>
-                Step {index + 1}
+                Bước {index + 1}
               </Text>
 
               {steps.length > 1 && (
@@ -758,14 +759,14 @@ export function CreateRecipeScreen() {
               onChangeText={(value) =>
                 updateStep(step.id, "instruction", value)
               }
-              placeholder="Describe what to do in this step..."
+              placeholder="Mô tả việc cần làm trong bước này..."
               placeholderTextColor={colors.hint}
               multiline
               textAlignVertical="top"
               style={styles.stepInput}
             />
 
-            <FieldLabel title="Duration (minutes)" />
+            <FieldLabel title="Thời lượng (phút)" />
 
             <TextInput
               value={step.duration}
@@ -776,7 +777,7 @@ export function CreateRecipeScreen() {
                   value.replace(/[^0-9]/g, "")
                 )
               }
-              placeholder="e.g. 10"
+              placeholder="Ví dụ: 10"
               keyboardType="number-pad"
               placeholderTextColor={colors.hint}
               style={styles.input}
@@ -798,7 +799,7 @@ export function CreateRecipeScreen() {
                       size={17}
                       color={colors.primaryDark}
                     />
-                    <Text style={styles.stepImageText}>Change photo</Text>
+                    <Text style={styles.stepImageText}>Đổi ảnh</Text>
                   </Pressable>
                   <Pressable
                     onPress={() => removeStepImage(step.id)}
@@ -809,7 +810,7 @@ export function CreateRecipeScreen() {
                       size={17}
                       color={colors.error}
                     />
-                    <Text style={styles.removePhotoText}>Remove</Text>
+                    <Text style={styles.removePhotoText}>Xóa</Text>
                   </Pressable>
                 </View>
               </View>
@@ -824,7 +825,7 @@ export function CreateRecipeScreen() {
                     size={19}
                     color={colors.primaryDark}
                   />
-                  <Text style={styles.stepImageText}>Gallery</Text>
+                  <Text style={styles.stepImageText}>Thư viện ảnh</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => chooseStepImage(step.id, "camera")}
@@ -835,7 +836,7 @@ export function CreateRecipeScreen() {
                     size={19}
                     color={colors.primaryDark}
                   />
-                  <Text style={styles.stepImageText}>Camera</Text>
+                  <Text style={styles.stepImageText}>Máy ảnh</Text>
                 </Pressable>
               </View>
             )}
@@ -843,7 +844,7 @@ export function CreateRecipeScreen() {
         ))}
 
         <SecondaryButton
-          title="Add Another Step"
+          title="Thêm bước"
           icon="add-circle-outline"
           onPress={addStep}
         />
@@ -853,7 +854,7 @@ export function CreateRecipeScreen() {
       <View style={styles.section}>
         <SectionHeading
           icon="globe-outline"
-          title="Publishing"
+          title="Chia sẻ công thức"
         />
 
         <Pressable
@@ -870,12 +871,12 @@ export function CreateRecipeScreen() {
 
           <View style={styles.visibilityCopy}>
             <Text style={styles.itemName}>
-              {isPublic ? "Public recipe" : "Private recipe"}
+              {isPublic ? "Công khai" : "Riêng tư"}
             </Text>
             <Text style={styles.helper}>
               {isPublic
-                ? "Everyone can discover and view this recipe."
-                : "Only you can view this recipe."}
+                ? "Mọi người đều có thể tìm và xem công thức này."
+                : "Chỉ bạn mới có thể xem công thức này."}
             </Text>
           </View>
 
@@ -890,13 +891,13 @@ export function CreateRecipeScreen() {
       {/* Actions */}
       <View style={styles.actions}>
         <PrimaryButton
-          title={isSaving ? "Saving..." : "Publish Recipe"}
+          title={isSaving ? "Đang lưu..." : "Đăng công thức"}
           icon="cloud-upload-outline"
           onPress={handlePublish}
         />
 
         <SecondaryButton
-          title="Cancel"
+          title="Hủy"
           onPress={() => router.back()}
         />
       </View>
