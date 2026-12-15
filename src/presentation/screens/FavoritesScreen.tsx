@@ -1,5 +1,5 @@
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import {
   ActivityIndicator,
@@ -11,7 +11,7 @@ import {
 import { EmptyState, RecipeCard, Screen } from "@/components/ui";
 import { colors, spacing, typography } from "@/constants/theme";
 import { useApp } from "@/contexts/AppContext";
-import { getRecipes } from "@/services/recipeService";
+import { getRecipeLibrary } from "@/services/recipeService";
 import type { Recipe } from "@/types";
 
 export function FavoritesScreen() {
@@ -22,10 +22,13 @@ export function FavoritesScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const requestVersion = useRef(0);
+  const userId = user?.id;
   const loadRecipes = useCallback(async () => {
+    const version = ++requestVersion.current;
     if (authLoading) return;
 
-    if (!user) {
+    if (!userId) {
       setRecipes([]);
       setLoading(false);
       setError(null);
@@ -35,7 +38,8 @@ export function FavoritesScreen() {
     setLoading(true);
     setError(null);
 
-    const result = await getRecipes();
+    const result = await getRecipeLibrary(userId, favorites);
+    if (version !== requestVersion.current) return;
 
     if (result.error) {
       setError(result.error);
@@ -45,26 +49,24 @@ export function FavoritesScreen() {
     }
 
     setLoading(false);
-  }, [user, authLoading]);
+  }, [userId, authLoading, favorites]);
 
   useFocusEffect(
     useCallback(() => {
-      loadRecipes();
+      void loadRecipes();
+      return () => {
+        requestVersion.current++;
+      };
     }, [loadRecipes]),
-  );
-
-  const saved = useMemo(
-    () => recipes.filter((recipe) => favorites.includes(recipe.id)),
-    [recipes, favorites],
   );
 
   return (
     <Screen>
       <View style={styles.heading}>
-        <Text style={styles.title}>Món yêu thích</Text>
+        <Text style={styles.title}>Sổ tay công thức</Text>
         <Text style={styles.description}>
-          {saved.length
-            ? `${saved.length} công thức đã lưu`
+          {recipes.length
+            ? `${recipes.length} công thức đã lưu`
             : "Sổ tay nấu ăn của bạn"}
         </Text>
       </View>
@@ -90,13 +92,13 @@ export function FavoritesScreen() {
           action="Đăng nhập"
           onAction={() => router.push("/(auth)/login")}
         />
-      ) : saved.length ? (
+      ) : recipes.length ? (
         <View style={styles.list}>
-          {saved.map((recipe) => (
+          {recipes.map((recipe) => (
             <RecipeCard
               key={recipe.id}
               recipe={recipe}
-              favorite
+              favorite={favorites.includes(recipe.id)}
               onFavorite={() => toggleFavorite(recipe.id)}
               onPress={() => router.push(`/recipes/${recipe.id}`)}
             />
@@ -106,7 +108,7 @@ export function FavoritesScreen() {
         <EmptyState
           icon="heart-outline"
           title="Lưu những món bạn yêu thích"
-          description="Chạm vào biểu tượng trái tim trên công thức để lưu lại."
+          description="Đánh dấu món yêu thích hoặc lưu một công thức do AI tạo."
           action="Khám phá công thức"
           onAction={() => router.push("/(tabs)/discover")}
         />

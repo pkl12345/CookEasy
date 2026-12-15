@@ -179,6 +179,23 @@ function mapRecipe(row: RecipeRow): Recipe {
 // GET ALL PUBLIC RECIPES
 // ==========================================
 
+export async function getRecipeLibrary(userId: string, favoriteIds: string[]) {
+  const owned = supabase.from("recipes").select(RECIPE_SELECT).eq("owner_id", userId);
+  const favorites = favoriteIds.length
+    ? supabase.from("recipes").select(RECIPE_SELECT).in("id", favoriteIds)
+    : Promise.resolve({ data: [], error: null });
+  const [ownedResult, favoriteResult] = await Promise.all([owned, favorites]);
+  const error = ownedResult.error ?? favoriteResult.error;
+  if (error) return { recipes: [] as Recipe[], error: error.message };
+
+  const entries = [...(ownedResult.data ?? []), ...(favoriteResult.data ?? [])] as unknown as RecipeRow[];
+  const unique = new Map(entries.map((row) => [row.id, mapRecipe(row)]));
+  return {
+    recipes: [...unique.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    error: null,
+  };
+}
+
 export async function getRecipes() {
   const { data, error } = await supabase
     .from("recipes")
@@ -321,10 +338,8 @@ export async function saveRecipe({
     categoryId = category?.id ?? null;
   }
 
-  // 3. Insert main recipe
-  const { data: savedRecipe, error: recipeError } = await supabase
-    .from("recipes")
-    .insert({
+  const { data: recipeId, error } = await supabase.rpc("save_cookeasy_recipe", {
+    recipe_data: {
       title: recipe.name,
       description: recipe.description || null,
       image_url: recipe.imageUrl || null,
@@ -332,96 +347,26 @@ export async function saveRecipe({
       difficulty: recipe.difficulty,
       servings: recipe.servings || 1,
       category_id: categoryId,
-      owner_id: user.id,
       is_public: isPublic,
       source,
-      updated_at: new Date().toISOString(),
-    })
-    .select("id")
-    .single();
-
-  if (recipeError || !savedRecipe) {
-    return {
-      recipeId: null,
-      error: recipeError?.message ?? "Không thể lưu công thức.",
-    };
-  }
-
-  const recipeId = savedRecipe.id;
-
-  // 4. Insert ingredients
-  if (recipe.ingredients.length > 0) {
-    const ingredientRows = recipe.ingredients.map((ingredient) => ({
-      recipe_id: recipeId,
-      ingredient_id: null,
+    },
+    ingredients_data: recipe.ingredients.map((ingredient) => ({
       custom_name: ingredient.name,
       quantity:
         ingredient.quantity !== undefined
           ? `${ingredient.quantity}${ingredient.unit ? ` ${ingredient.unit}` : ""}`
           : ingredient.unit ?? null,
-    }));
-
-    const { error: ingredientError } = await supabase
-      .from("recipe_ingredients")
-      .insert(ingredientRows);
-
-    if (ingredientError) {
-      await rollbackRecipe(recipeId);
-
-      return {
-        recipeId: null,
-        error: ingredientError.message,
-      };
-    }
-  }
-
-  // 5. Insert cooking steps
-  if (recipe.instructions.length > 0) {
-    const stepRows = recipe.instructions.map((step, index) => ({
-      recipe_id: recipeId,
+    })),
+    steps_data: recipe.instructions.map((step, index) => ({
       step_number: index + 1,
       instruction: step.description,
       image_url: step.imageUrl ?? null,
       duration_minutes: step.duration ?? null,
-    }));
-
-    const { error: stepError } = await supabase
-      .from("recipe_steps")
-      .insert(stepRows);
-
-    if (stepError) {
-      await rollbackRecipe(recipeId);
-
-      return {
-        recipeId: null,
-        error: stepError.message,
-      };
-    }
-  }
+    })),
+  });
 
   return {
-    recipeId,
-    error: null,
+    recipeId: typeof recipeId === "string" ? recipeId : null,
+    error: error?.message ?? null,
   };
-}
-
-// ==========================================
-// ROLLBACK PARTIALLY SAVED RECIPE
-// ==========================================
-
-async function rollbackRecipe(recipeId: string) {
-  await supabase
-    .from("recipe_steps")
-    .delete()
-    .eq("recipe_id", recipeId);
-
-  await supabase
-    .from("recipe_ingredients")
-    .delete()
-    .eq("recipe_id", recipeId);
-
-  await supabase
-    .from("recipes")
-    .delete()
-    .eq("id", recipeId);
 }

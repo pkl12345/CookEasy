@@ -1,3 +1,5 @@
+import { authenticate } from "../_shared/auth.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -247,10 +249,10 @@ function readMinutes(value: unknown, fieldName: string): number {
   return value;
 }
 
-function mapRegionToDataset(region: "Bắc" | "Trung" | "Nam" | null): string {
+function mapRegionToDataset(region: "Bắc" | "Trung" | "Nam" | null): string | null {
   if (region === "Bắc") return "Miền Bắc";
   if (region === "Trung") return "Miền Trung";
-  return "Miền Nam";
+  return region === "Nam" ? "Miền Nam" : null;
 }
 
 function mapCuisineToDataset(preferredCuisine: string[]): string {
@@ -447,6 +449,33 @@ function baseRecipeToAppRecipe(base: BaseRecipe, userId: string): GeneratedRecip
   };
 }
 
+function validateBaseRecipe(base: BaseRecipe, request: GenerationRequest, adjusted = false) {
+  if (base.servings !== request.preferences.defaultServings) {
+    throw new Error("Số khẩu phần của công thức không khớp yêu cầu.");
+  }
+  if (base.preparation_time_minutes + base.cooking_time_minutes > request.preferences.maximumCookingTime) {
+    throw new Error("Công thức vượt quá thời gian đã chọn.");
+  }
+  if (request.difficulty && mapDifficultyFromDataset(base.difficulty) !== request.difficulty) {
+    throw new Error("Độ khó của công thức không khớp yêu cầu.");
+  }
+  if (adjusted) return; // The adjustment stage can explicitly substitute ingredients.
+
+  const available = new Map(request.ingredients.map((item) => [normalizeName(item.name), item]));
+  const quantities = new Map<string, number>();
+  for (const ingredient of base.ingredients) {
+    const name = normalizeName(ingredient.name);
+    const input = available.get(name);
+    if (!input) throw new Error("Công thức có nguyên liệu không nằm trong danh sách.");
+    const total = (quantities.get(name) ?? 0) + ingredient.quantity;
+    if (input.quantity !== undefined && (
+      (input.unit && normalizeName(input.unit) !== normalizeName(ingredient.unit)) ||
+      total > input.quantity
+    )) throw new Error("Lượng nguyên liệu vượt quá số lượng đã nhập.");
+    quantities.set(name, total);
+  }
+}
+
 function appRecipeToBaseRecipe(recipe: GeneratedRecipe): BaseRecipe {
   return {
     name: recipe.name,
@@ -626,21 +655,23 @@ function applySpecialRequestGuardrail(
 async function generateBaseRecipeWithModel1(
   request: GenerationRequest,
   modelApiUrl: string,
-  modelApiToken: string | undefined,
+  modelApiToken: string,
 ): Promise<BaseRecipe> {
-  const endpoint = `${modelApiUrl.replace(/\/$/, "")}/generate`;
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-  if (modelApiToken) {
-    headers.Authorization = `Bearer ${modelApiToken}`;
+  const endpoint = new URL(`${modelApiUrl.replace(/\/$/, "")}/generate`);
+  if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password) {
+    throw new Error("Địa chỉ máy chủ LoRA phải sử dụng HTTPS.");
   }
 
   let response: Response;
   try {
     response = await fetch(endpoint, {
       method: "POST",
-      headers,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${modelApiToken}`,
+      },
+      redirect: "error",
+      signal: AbortSignal.timeout(90_000),
       body: JSON.stringify(toModel1Input(request)),
     });
   } catch {
@@ -669,6 +700,7 @@ async function runStage2SpecialRequestLLM(
     `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`,
     {
       method: "POST",
+      signal: AbortSignal.timeout(30_000),
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": geminiApiKey,
@@ -956,6 +988,7 @@ async function findRecipeReferences(
   try {
     readinessResponse = await fetch(`${supabaseUrl}/rest/v1/rpc/recipe_knowledge_is_ready`, {
       method: "POST",
+      signal: AbortSignal.timeout(10_000),
       headers,
       body: "{}",
     });
@@ -975,15 +1008,15 @@ async function findRecipeReferences(
     throw new Error("Trạng thái kho công thức tham khảo không hợp lệ.");
   }
 
-  if (isReady !== true) {
-    throw new Error("Kho công thức chưa có dữ liệu. Hãy nạp dataset vào Supabase trước.");
-  }
+  if (isReady === false) return [];
+  if (isReady !== true) throw new Error("Trạng thái kho công thức tham khảo không hợp lệ.");
 
   let response: Response;
 
   try {
     response = await fetch(`${supabaseUrl}/rest/v1/rpc/search_recipe_knowledge`, {
       method: "POST",
+      signal: AbortSignal.timeout(10_000),
       headers,
       body: JSON.stringify({
         p_ingredient_names: request.ingredients.map((ingredient) => ingredient.name),
@@ -1113,52 +1146,9 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: "Phương thức yêu cầu không được hỗ trợ." }, 405);
   }
 
-  const authorization = request.headers.get("Authorization");
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const supabaseKey =
-    Deno.env.get("SUPABASE_ANON_KEY") ??
-    Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ??
-    request.headers.get("apikey");
-
-  if (!authorization || !supabaseUrl || !supabaseKey) {
-    return jsonResponse({ error: "Cần đăng nhập để tạo công thức." }, 401);
-  }
-
-  let authResponse: Response;
-  try {
-    authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
-      headers: {
-        apikey: supabaseKey,
-        Authorization: authorization,
-      },
-    });
-  } catch {
-    return jsonResponse({ error: "Không thể xác minh tài khoản. Vui lòng thử lại." }, 503);
-  }
-
-  if (!authResponse.ok) {
-    return jsonResponse(
-      {
-        error:
-          authResponse.status === 401 || authResponse.status === 403
-            ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
-            : "Không thể xác minh tài khoản. Vui lòng thử lại.",
-      },
-      authResponse.status === 401 || authResponse.status === 403 ? 401 : 503,
-    );
-  }
-
-  let userValue: unknown;
-  try {
-    userValue = await authResponse.json();
-  } catch {
-    return jsonResponse({ error: "Không thể xác minh tài khoản." }, 503);
-  }
-
-  if (!isRecord(userValue) || typeof userValue.id !== "string") {
-    return jsonResponse({ error: "Phiên đăng nhập không hợp lệ." }, 401);
-  }
-  const userId = userValue.id;
+  const auth = await authenticate(request);
+  if ("error" in auth) return jsonResponse({ error: auth.error }, auth.status);
+  const { userId, authorization, supabaseUrl, supabaseKey } = auth;
 
   let bodyText: string;
   try {
@@ -1194,14 +1184,20 @@ Deno.serve(async (request) => {
   const recipeModelApiUrl = Deno.env.get("RECIPE_MODEL_API_URL");
   const recipeModelApiToken = Deno.env.get("RECIPE_MODEL_API_TOKEN");
 
-  // Stage 1 (Cách A): Fine-tuned Model 1 endpoint when configured
-  if (recipeModelApiUrl) {
+  if (recipeModelApiUrl && !recipeModelApiToken) {
+    return jsonResponse({ error: "Cần cấu hình RECIPE_MODEL_API_TOKEN cho máy chủ LoRA." }, 503);
+  }
+
+  // Use the trained model whenever its endpoint is configured.
+  if (recipeModelApiUrl && recipeModelApiToken) {
     try {
       const baseRecipe = await generateBaseRecipeWithModel1(
         generationRequest,
         recipeModelApiUrl,
         recipeModelApiToken,
       );
+
+      validateBaseRecipe(baseRecipe, generationRequest);
 
       if (!specialRequests) {
         return jsonResponse({
@@ -1233,6 +1229,7 @@ Deno.serve(async (request) => {
         });
       }
 
+      validateBaseRecipe(stage2.recipe, generationRequest, true);
       return jsonResponse({
         recipes: [baseRecipeToAppRecipe(stage2.recipe, userId)],
         status: stage2.status,
@@ -1382,6 +1379,7 @@ Deno.serve(async (request) => {
       });
     }
 
+    validateBaseRecipe(stage2.recipe, generationRequest, true);
     return jsonResponse({
       recipes: [baseRecipeToAppRecipe(stage2.recipe, userId)],
       status: stage2.status,

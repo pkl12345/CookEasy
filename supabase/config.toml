@@ -1,5 +1,5 @@
 [functions.generate-recipes]
-verify_jwt = true
+verify_jwt = false
 
 [functions.recognize-ingredients]
-verify_jwt = true
+verify_jwt = false

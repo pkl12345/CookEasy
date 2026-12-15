@@ -40,7 +40,7 @@ export function IngredientScannerScreen() {
       if (!permission.granted) {
         Alert.alert(
           "Cần cấp quyền",
-          `Allow ${
+          `Cho phép truy cập ${
             mode === "camera" ? "máy ảnh" : "thư viện ảnh"
           } để quét nguyên liệu.`,
         );

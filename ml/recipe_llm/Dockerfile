@@ -5,7 +5,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY prepare_dataset.py api.py ./
+COPY install_adapter.py prepare_dataset.py api.py ./
+
+ENV RECIPE_ADAPTER_PATH=/models/vietnamese_chef_lora
 
 EXPOSE 8001
 

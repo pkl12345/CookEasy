@@ -241,8 +241,9 @@ export function CreateRecipeScreen() {
       throw new Error("Không thể đọc ảnh đã chọn.");
     }
 
-    const blob = await response.blob();
-    const extension = uri.split("?")[0]?.split(".").pop()?.toLowerCase();    const safeExtension = extension && ["jpg", "jpeg", "png", "webp"].includes(extension)
+    const imageBytes = await response.arrayBuffer();
+    const extension = uri.split("?")[0]?.split(".").pop()?.toLowerCase();
+    const safeExtension = extension && ["jpg", "jpeg", "png", "webp"].includes(extension)
       ? extension
       : "jpg";
     const contentType = safeExtension === "png"
@@ -254,7 +255,7 @@ export function CreateRecipeScreen() {
 
     const { error: uploadError } = await supabase.storage
       .from("recipe-images")
-      .upload(filePath, blob, {
+      .upload(filePath, imageBytes, {
         contentType,
         upsert: false,
       });

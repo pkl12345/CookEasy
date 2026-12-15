@@ -4,6 +4,7 @@ dist/
 build/
 .cache/
 .env*
+!.env.example
 /supabase/.temp/
 /ml/ingredient_detector/dataset/
 /ml/ingredient_detector/runs/
@@ -34,3 +35,6 @@ logs/
 
 expo-env.d.ts
 # @end expo-cli
+# Model weights and archives are installed locally or mounted on the inference host.
+*.safetensors
+/vietnamese_chef_lora.zip

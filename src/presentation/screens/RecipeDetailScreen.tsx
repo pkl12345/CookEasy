@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Pressable,
   Share,
@@ -170,13 +171,21 @@ export function RecipeDetailScreen() {
   }
 
   const handleShare = async () => {
+    const ingredients = recipe.ingredients.map(({ name, quantity, unit }) =>
+      `• ${[quantity, unit && localizeUnit(unit), name].filter(Boolean).join(" ")}`
+    );
+    const steps = recipe.instructions.map(({ description }, index) => `${index + 1}. ${description}`);
+    const message = [
+      recipe.name,
+      recipe.description,
+      `${recipe.servings} phần · ${recipe.totalTime} phút`,
+      ["Nguyên liệu", ...ingredients].join("\n"),
+      ["Cách làm", ...steps].join("\n"),
+    ].filter(Boolean).join("\n\n");
     try {
-      await Share.share({
-        title: recipe.name,
-        message: `Cùng khám phá món ${recipe.name} trên CookEasy AI — ${recipe.description}`,
-      });
+      await Share.share({ title: recipe.name, message });
     } catch {
-      // Sharing was cancelled or unavailable.
+      Alert.alert("Không thể chia sẻ", "Vui lòng thử lại.");
     }
   };
 

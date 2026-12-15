@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -54,6 +55,11 @@ export function AICookingScreen() {
         id: `manual-${Date.now()}-${index}`,
         name: item,
       }));
+
+    if (additions.some((item) => item.name.length > 100) || ingredients.length + additions.length > 30) {
+      Alert.alert("Danh sách nguyên liệu quá dài", "Nhập tối đa 30 nguyên liệu, mỗi tên tối đa 100 ký tự.");
+      return;
+    }
 
     if (additions.length > 0) {
       setIngredients([...ingredients, ...additions]);

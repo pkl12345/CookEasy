@@ -62,3 +62,7 @@ export function localizeUnit(value: string): string {
   };
   return units[value] ?? value;
 }
+
+export function normalizeVietnameseSearch(value: string): string {
+  return value.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
+}

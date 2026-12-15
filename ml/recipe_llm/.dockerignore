@@ -1,0 +1,5 @@
+*
+!requirements.txt
+!install_adapter.py
+!prepare_dataset.py
+!api.py

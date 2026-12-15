@@ -19,7 +19,7 @@ import {
 
 import { colors, spacing, typography } from "@/constants/theme";
 import { useApp } from "@/contexts/AppContext";
-import { localizeLabel } from "@/lib/locale";
+import { localizeLabel, normalizeVietnameseSearch } from "@/lib/locale";
 import {
   getCategories,
   getRecipes,
@@ -92,15 +92,15 @@ export function DiscoverScreen() {
   );
 
   const filtered = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
+    const normalized = normalizeVietnameseSearch(query);
 
     return recipes.filter((recipe) => {
       const matchesQuery =
         !normalized ||
-        recipe.name.toLowerCase().includes(normalized) ||
-        recipe.description.toLowerCase().includes(normalized) ||
+        normalizeVietnameseSearch(recipe.name).includes(normalized) ||
+        normalizeVietnameseSearch(recipe.description).includes(normalized) ||
         recipe.ingredients.some((ingredient) =>
-          ingredient.name.toLowerCase().includes(normalized)
+          normalizeVietnameseSearch(ingredient.name).includes(normalized)
         );
 
       const matchesCategory =
