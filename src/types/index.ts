@@ -75,3 +75,11 @@ export interface RecipeGenerationRequest {
   preferences: UserPreferences;
   difficulty?: Difficulty;
 }
+
+export type RecipeAdjustmentStatus = "Giữ nguyên" | "Thay thế" | "Cần đổi món";
+
+export interface RecipeGenerationResult {
+  recipes: Recipe[];
+  status?: RecipeAdjustmentStatus;
+  warnings?: string[];
+}

@@ -1,0 +1,18 @@
+path: ./dataset
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: pork
+  1: beef
+  2: chicken
+  3: fish
+  4: shrimp
+  5: egg
+  6: tofu
+  7: tomato
+  8: potato
+  9: carrot
+  10: onion
+  11: garlic

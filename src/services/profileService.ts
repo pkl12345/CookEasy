@@ -1,4 +1,3 @@
-
 import { supabase } from "@/lib/supabase";
 
 export interface UserProfile {
@@ -25,17 +24,17 @@ export async function getProfile(userId: string) {
 }
 
 // Update the user's display name.
-export async function updateProfile(
-  userId: string,
-  displayName: string
-) {
+export async function updateProfile(userId: string, displayName: string) {
   const { data, error } = await supabase
     .from("profiles")
-    .update({
-      display_name: displayName.trim(),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", userId)
+    .upsert(
+      {
+        id: userId,
+        display_name: displayName.trim(),
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "id" },
+    )
     .select()
     .single();
 
@@ -46,11 +45,7 @@ export async function updateProfile(
 }
 
 // Upload an avatar and save its public URL to profiles.
-export async function uploadAvatar(
-  userId: string,
-  imageUri: string,
-  mimeType?: string | null
-) {
+export async function uploadAvatar(userId: string, imageUri: string, mimeType?: string | null) {
   try {
     const response = await fetch(imageUri);
 
@@ -66,11 +61,7 @@ export async function uploadAvatar(
     const contentType = mimeType || "image/jpeg";
 
     const extension =
-      contentType === "image/png"
-        ? "png"
-        : contentType === "image/webp"
-          ? "webp"
-          : "jpg";
+      contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg";
 
     const filePath = `${userId}/avatar-${Date.now()}.${extension}`;
 
@@ -88,9 +79,7 @@ export async function uploadAvatar(
       };
     }
 
-    const { data: publicUrlData } = supabase.storage
-      .from("avatars")
-      .getPublicUrl(filePath);
+    const { data: publicUrlData } = supabase.storage.from("avatars").getPublicUrl(filePath);
 
     const avatarUrl = publicUrlData.publicUrl;
 
@@ -116,10 +105,7 @@ export async function uploadAvatar(
   } catch (err) {
     return {
       avatarUrl: null,
-      error:
-        err instanceof Error
-          ? err.message
-          : "Không thể tải ảnh đại diện lên.",
+      error: err instanceof Error ? err.message : "Không thể tải ảnh đại diện lên.",
     };
   }
 }

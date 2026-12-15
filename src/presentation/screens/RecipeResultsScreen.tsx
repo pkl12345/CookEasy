@@ -18,11 +18,11 @@ import {
   SecondaryButton,
 } from "@/components/ui";
 
-import { colors, spacing, typography } from "@/constants/theme";
+import { colors, radius, spacing, typography } from "@/constants/theme";
 import { useApp } from "@/contexts/AppContext";
 import { aiRecipeService } from "@/services/aiRecipeService";
 import { saveRecipe } from "@/services/recipeService";
-import { Recipe, RecipeGenerationRequest } from "@/types";
+import { Recipe, RecipeAdjustmentStatus, RecipeGenerationRequest } from "@/types";
 
 export function RecipeResultsScreen() {
   const router = useRouter();
@@ -42,6 +42,10 @@ export function RecipeResultsScreen() {
   const { ingredients, favorites, toggleFavorite } = useApp();
 
   const [results, setResults] = useState<Recipe[]>([]);
+  const [adjustmentStatus, setAdjustmentStatus] = useState<RecipeAdjustmentStatus | undefined>(
+    undefined,
+  );
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [savingIds, setSavingIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
@@ -52,6 +56,8 @@ export function RecipeResultsScreen() {
   const generate = async () => {
     setLoading(true);
     setResults([]);
+    setAdjustmentStatus(undefined);
+    setWarnings([]);
     setSavedIds([]);
     setSavingIds([]);
 
@@ -123,9 +129,11 @@ export function RecipeResultsScreen() {
         },
         ...(recipeDifficulty ? { difficulty: recipeDifficulty } : {}),
       };
-      const value = await aiRecipeService.generate(request);
+      const value = await aiRecipeService.generateDetailed(request);
 
-      setResults(value);
+      setResults(value.recipes);
+      setAdjustmentStatus(value.status);
+      setWarnings(value.warnings ?? []);
     } catch (error) {
       Alert.alert(
         "Không thể tạo công thức",
@@ -161,7 +169,7 @@ export function RecipeResultsScreen() {
         return;
       }
 
-      // Replace mock ID with the actual Supabase ID.
+      // Replace the temporary generation ID with the saved Supabase ID.
       setResults((current) =>
         current.map((item) =>
           item.id === recipe.id
@@ -238,6 +246,49 @@ export function RecipeResultsScreen() {
         </View>
       </View>
 
+      {warnings.length > 0 ? (
+        <View
+          style={[
+            styles.notice,
+            adjustmentStatus === "Cần đổi món" || adjustmentStatus === "Thay thế"
+              ? styles.warningBanner
+              : null,
+          ]}
+        >
+          <Ionicons
+            name={
+              adjustmentStatus === "Cần đổi món"
+                ? "alert-circle-outline"
+                : "information-circle-outline"
+            }
+            size={18}
+            color={adjustmentStatus === "Cần đổi món" ? colors.error : colors.warning}
+          />
+          <View style={styles.warningList}>
+            {adjustmentStatus ? (
+              <Text style={styles.warningTitle}>Trạng thái: {adjustmentStatus}</Text>
+            ) : null}
+            {warnings.map((warning, idx) => (
+              <Text key={`${idx}-${warning}`} style={styles.noticeText}>
+                • {warning}
+              </Text>
+            ))}
+          </View>
+        </View>
+      ) : (
+        <View style={styles.notice}>
+          <Ionicons
+            name="information-circle-outline"
+            size={18}
+            color={colors.info}
+          />
+          <Text style={styles.noticeText}>
+            Công thức do AI gợi ý. Hãy kiểm tra dị ứng, nhãn sản phẩm và độ chín
+            thực tế; gợi ý này không thay thế tư vấn y tế.
+          </Text>
+        </View>
+      )}
+
       {results.length === 0 ? (
         <View style={styles.empty}>
           <Ionicons
@@ -246,10 +297,16 @@ export function RecipeResultsScreen() {
             color={colors.hint}
           />
 
-          <Text style={styles.emptyTitle}>Không tìm thấy công thức</Text>
+          <Text style={styles.emptyTitle}>
+            {adjustmentStatus === "Cần đổi món"
+              ? "Cần đổi món để đảm bảo an toàn"
+              : "Không tìm thấy công thức"}
+          </Text>
 
           <Text style={styles.emptyDescription}>
-                Hãy thử lại với nguyên liệu hoặc yêu cầu khác.
+            {adjustmentStatus === "Cần đổi món"
+              ? "Món phù hợp nhất hiện tại xung đột nguyên liệu cốt lõi với yêu cầu đặc biệt của bạn. Hãy chọn nguyên liệu hoặc yêu cầu khác."
+              : "Hãy thử lại với nguyên liệu hoặc yêu cầu khác."}
           </Text>
         </View>
       ) : (
@@ -343,6 +400,36 @@ const styles = StyleSheet.create({
   description: {
     ...typography.description,
     color: colors.textSecondary,
+  },
+
+  notice: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.xs,
+    backgroundColor: colors.primaryLight,
+    padding: spacing.sm,
+    borderRadius: radius.input,
+  },
+
+  warningBanner: {
+    backgroundColor: colors.orangeLight,
+  },
+
+  warningList: {
+    flex: 1,
+    gap: spacing.xxs,
+  },
+
+  warningTitle: {
+    ...typography.caption,
+    fontFamily: "Inter_600SemiBold",
+    color: colors.text,
+  },
+
+  noticeText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    flex: 1,
   },
 
   list: {

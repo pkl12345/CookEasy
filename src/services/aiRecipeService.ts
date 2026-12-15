@@ -3,7 +3,9 @@ import {
   Difficulty,
   Ingredient,
   Recipe,
+  RecipeAdjustmentStatus,
   RecipeGenerationRequest,
+  RecipeGenerationResult,
   RecipeInstruction,
 } from "@/types";
 import { AIRecipeService } from "./contracts";
@@ -69,18 +71,21 @@ function readErrorMessage(value: unknown): string | null {
   return null;
 }
 
-export const aiRecipeService: AIRecipeService = {
-  async generate(request: RecipeGenerationRequest) {
-    const { data, error } = await supabase.functions.invoke<unknown>(
-      "generate-recipes",
-      { body: request },
-    );
+function isAdjustmentStatus(value: unknown): value is RecipeAdjustmentStatus {
+  return value === "Giữ nguyên" || value === "Thay thế" || value === "Cần đổi món";
+}
+
+export const aiRecipeService: AIRecipeService & {
+  generateDetailed(request: RecipeGenerationRequest): Promise<RecipeGenerationResult>;
+} = {
+  async generateDetailed(request: RecipeGenerationRequest): Promise<RecipeGenerationResult> {
+    const { data, error } = await supabase.functions.invoke<unknown>("generate-recipes", {
+      body: request,
+    });
 
     if (error) {
       const response =
-        "context" in error && error.context instanceof Response
-          ? error.context
-          : null;
+        "context" in error && error.context instanceof Response ? error.context : null;
 
       if (response) {
         let responseBody: unknown;
@@ -94,17 +99,23 @@ export const aiRecipeService: AIRecipeService = {
         if (errorMessage) throw new Error(errorMessage);
       }
 
-      throw new Error(
-        "Không thể kết nối dịch vụ tạo công thức. Vui lòng thử lại sau.",
-      );
+      throw new Error("Không thể kết nối dịch vụ tạo công thức. Vui lòng thử lại sau.");
     }
 
-    if (
-      !isRecord(data) ||
-      !Array.isArray(data.recipes) ||
-      data.recipes.length < 1 ||
-      data.recipes.length > 3
-    ) {
+    if (!isRecord(data) || !Array.isArray(data.recipes)) {
+      throw new Error("Dịch vụ AI trả về dữ liệu công thức không hợp lệ.");
+    }
+
+    const status = isAdjustmentStatus(data.status) ? data.status : undefined;
+    const warnings = Array.isArray(data.warnings)
+      ? data.warnings.filter((w): w is string => typeof w === "string" && w.trim().length > 0)
+      : undefined;
+
+    if (status === "Cần đổi món") {
+      return { recipes: [], status, warnings };
+    }
+
+    if (data.recipes.length < 1 || data.recipes.length > 3) {
       throw new Error("Dịch vụ AI trả về dữ liệu công thức không hợp lệ.");
     }
 
@@ -113,6 +124,11 @@ export const aiRecipeService: AIRecipeService = {
       throw new Error("Dịch vụ AI trả về dữ liệu công thức không hợp lệ.");
     }
 
-    return recipes;
+    return { recipes, status, warnings };
+  },
+
+  async generate(request: RecipeGenerationRequest) {
+    const result = await this.generateDetailed(request);
+    return result.recipes;
   },
 };

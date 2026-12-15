@@ -1,4 +1,10 @@
-import { Ingredient, Recipe, RecipeGenerationRequest, User } from "@/types";
+import {
+  Ingredient,
+  Recipe,
+  RecipeGenerationRequest,
+  RecipeGenerationResult,
+  User,
+} from "@/types";
 
 export interface AuthService {
   signIn(email: string, password: string): Promise<User>;
@@ -18,4 +24,5 @@ export interface IngredientRecognitionService {
 
 export interface AIRecipeService {
   generate(request: RecipeGenerationRequest): Promise<Recipe[]>;
+  generateDetailed?(request: RecipeGenerationRequest): Promise<RecipeGenerationResult>;
 }

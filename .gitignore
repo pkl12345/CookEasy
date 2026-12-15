@@ -4,6 +4,14 @@ dist/
 build/
 .cache/
 .env*
+/supabase/.temp/
+/ml/ingredient_detector/dataset/
+/ml/ingredient_detector/runs/
+/ml/ingredient_detector/__pycache__/
+/ml/recipe_llm/dataset/
+/ml/recipe_llm/outputs/
+/ml/recipe_llm/__pycache__/
+.venv/
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo
