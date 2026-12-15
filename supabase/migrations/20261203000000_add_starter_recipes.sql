@@ -2,7 +2,15 @@ do $$
 declare
   recipe_id uuid := '83ce6c5d-994c-4b39-8368-e529a7f34a01';
 begin
-  if not exists (select 1 from public.recipes where id = recipe_id) then
+  -- Seed an empty catalog when the schema supports ownerless starter recipes.
+  if not exists (select 1 from public.recipes)
+    and exists (
+      select 1 from pg_attribute
+      where attrelid = 'public.recipes'::regclass
+        and attname = 'owner_id'
+        and not attnotnull
+    )
+  then
     insert into public.recipes (id, category_id, title, description, cooking_time, servings, is_public, source)
     values (
       recipe_id, (select id from public.categories where name = 'Quick Meals' limit 1),

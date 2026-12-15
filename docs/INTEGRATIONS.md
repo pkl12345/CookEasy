@@ -25,6 +25,8 @@ python -m venv .venv
 pip install -r ml/recipe_llm/requirements.txt
 ```
 
+Trên Windows PowerShell, dùng `.\.venv\Scripts\Activate.ps1` để kích hoạt môi trường Python.
+
 Trên máy chủ chạy model, cấp một token mạnh qua biến môi trường `RECIPE_MODEL_API_TOKEN` bằng trình quản lý bí mật của môi trường. Sau đó chạy:
 
 ```sh
