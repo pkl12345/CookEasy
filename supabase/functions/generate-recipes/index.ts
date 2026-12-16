@@ -1315,7 +1315,22 @@ Deno.serve(async (request) => {
   }
 
   if (!geminiResponse.ok) {
-    console.error("Gemini request failed with status", geminiResponse.status);
+    const payload: unknown = await geminiResponse.json().catch(() => null);
+    const providerError = isRecord(payload) && isRecord(payload.error) ? payload.error : null;
+    const reasons = Array.isArray(providerError?.details)
+      ? providerError.details.flatMap((detail: unknown) =>
+        isRecord(detail) && typeof detail.reason === "string" && /^[A-Z_]{1,60}$/.test(detail.reason)
+          ? [detail.reason]
+          : []
+      )
+      : [];
+    const message = typeof providerError?.message === "string" ? providerError.message : "";
+    const summary = /reported as leaked/i.test(message) ? "API key reported as leaked"
+      : /location|region|country/i.test(message) ? "Location restriction"
+      : /billing/i.test(message) ? "Billing restriction"
+      : /blocked|restriction/i.test(message) ? "Access restriction"
+      : "";
+    console.error("Gemini request failed", geminiResponse.status, reasons.join(", "), summary);
     return jsonResponse(
       { error: "Dịch vụ AI hiện không thể tạo công thức. Vui lòng thử lại sau." },
       502,
