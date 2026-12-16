@@ -5,11 +5,12 @@ import { Ingredient } from "@/types";
 type RecognitionResponse = {
   detectedFood: boolean;
   message: string;
+  dish?: string;
   ingredients: {
     name: string;
     quantity: number | null;
     unit: string;
-    confidence: number;
+    confidence?: number;
   }[];
 };
 
@@ -36,7 +37,7 @@ function readBlobAsDataUrl(blob: Blob): Promise<string> {
 export async function recognizeIngredients(
   imageUri: string,
   mimeType?: string,
-): Promise<Ingredient[]> {
+): Promise<{ dish?: string; ingredients: Ingredient[] }> {
   // Read the selected image and convert it to a Base64 data URL.
   const imageResponse = await fetch(imageUri);
 
@@ -45,7 +46,9 @@ export async function recognizeIngredients(
   }
 
   const blob = await imageResponse.blob();
-  const dataUrl = await readBlobAsDataUrl(blob);
+  if (!blob.size || blob.size > 10 * 1024 * 1024) {
+    throw new Error("Ảnh phải có dung lượng từ 1 byte đến 10 MB.");
+  }
 
   const detectedMimeType =
     mimeType?.toLowerCase().split(";")[0] ||
@@ -64,7 +67,7 @@ export async function recognizeIngredients(
     );
   }
 
-  const imageBase64 = dataUrl.split(",")[1];
+  const imageBase64 = (await readBlobAsDataUrl(blob)).split(",")[1];
 
   if (!imageBase64) {
     throw new Error("Không thể chuẩn bị ảnh để AI nhận diện.");
@@ -81,31 +84,15 @@ export async function recognizeIngredients(
     },
   );
 
-  
-    if (error) {
-    console.error("Ingredient recognition error:", error);
-
-    const response = (error as { context?: Response }).context;
-
-    let serverMessage = error.message;
-
-    if (response) {
-        try {
-        const errorBody = await response.clone().json();
-        console.error("Edge Function error details:", errorBody);
-
-        serverMessage =
-            errorBody?.error ||
-            errorBody?.message ||
-            serverMessage;
-        } catch {
-        console.error("Could not read Edge Function error response.");
-        }
-    }
-
-    throw new Error(serverMessage);
-    }
-
+  if (error) {
+    const response = "context" in error && error.context instanceof Response ? error.context : null;
+    const errorBody = await response?.clone().json().catch(() => null);
+    throw new Error(
+      typeof errorBody?.error === "string"
+        ? errorBody.error
+        : "Không thể kết nối dịch vụ nhận diện ảnh. Vui lòng thử lại.",
+    );
+  }
 
   const result = data as RecognitionResponse | null;
 
@@ -113,17 +100,20 @@ export async function recognizeIngredients(
     throw new Error("AI trả về kết quả nhận diện không hợp lệ.");
   }
 
-  if (!result.detectedFood || result.ingredients.length === 0) {
+  if (!result.detectedFood || (!result.dish && result.ingredients.length === 0)) {
     throw new Error(
       result.message || "Không nhận diện được nguyên liệu thực phẩm trong ảnh.",
     );
   }
 
-  return result.ingredients.map((item, index) => ({
-    id: `ai-${Date.now()}-${index}`,
-    name: item.name,
-    quantity: item.quantity ?? undefined,
-    unit: item.unit || undefined,
-    confidence: item.confidence,
-  }));
+  return {
+    dish: result.dish,
+    ingredients: result.ingredients.map((item, index) => ({
+      id: `ai-${Date.now()}-${index}`,
+      name: item.name,
+      quantity: item.quantity ?? undefined,
+      unit: item.unit || undefined,
+      confidence: item.confidence,
+    })),
+  };
 }

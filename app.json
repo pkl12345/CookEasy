@@ -32,8 +32,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "CookEasy AI uses your photos to recognize ingredients.",
-          "cameraPermission": "CookEasy AI uses your camera to scan ingredients."
+          "photosPermission": "Cho phép CookEasy AI truy cập ảnh để nhận diện nguyên liệu.",
+          "cameraPermission": "Cho phép CookEasy AI dùng máy ảnh để nhận diện nguyên liệu."
         }
       ],
       "expo-font",

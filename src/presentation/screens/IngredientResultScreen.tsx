@@ -31,6 +31,7 @@ export function IngredientResultScreen() {
   const router = useRouter();
   const { setIngredients } = useApp();
 
+  const [dish, setDish] = useState<string>();
   const [items, setItems] = useState<Ingredient[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -55,7 +56,8 @@ export function IngredientResultScreen() {
         );
 
         if (active) {
-          setItems(result);
+          setDish(result.dish);
+          setItems(result.ingredients);
         }
       } catch (err) {
         if (active) {
@@ -92,7 +94,7 @@ export function IngredientResultScreen() {
       ...current,
       {
         id: `manual-${Date.now()}`,
-        name: "Nguyên liệu mới",
+        name: "",
       },
     ]);
   };
@@ -172,11 +174,13 @@ export function IngredientResultScreen() {
 
         <View style={styles.summaryCopy}>
           <Text style={styles.summaryTitle}>
-            Đã nhận diện {items.length} nguyên liệu
+            {dish ? `Món nhận diện: ${dish}` : `Đã nhận diện ${items.length} nguyên liệu`}
           </Text>
 
           <Text style={styles.description}>
-            Hãy kiểm tra và chỉnh sửa từng nguyên liệu trước khi tiếp tục.
+            {items.length
+              ? "Hãy kiểm tra và chỉnh sửa từng nguyên liệu trước khi tiếp tục."
+              : "Thêm nguyên liệu có sẵn để AI gợi ý công thức."}
           </Text>
         </View>
       </View>
@@ -198,6 +202,7 @@ export function IngredientResultScreen() {
                 onChangeText={(value) =>
                   update(item.id, value)
                 }
+                maxLength={100}
                 style={styles.nameInput}
                 placeholder="Tên nguyên liệu"
               />
@@ -240,15 +245,19 @@ export function IngredientResultScreen() {
       <SecondaryButton
         title="Thêm nguyên liệu"
         icon="add"
+        disabled={items.length >= 30}
         onPress={add}
       />
 
       <PrimaryButton
         title="Tiếp tục tạo công thức"
         icon="arrow-forward"
-        disabled={!items.length}
+        disabled={!items.some((item) => item.name.trim())}
         onPress={() => {
-          setIngredients(items);
+          setIngredients(items.flatMap((item) => {
+            const name = item.name.trim();
+            return name ? [{ ...item, name }] : [];
+          }));
           router.replace("/(tabs)/ai-cooking");
         }}
       />

@@ -85,11 +85,11 @@ export async function uploadAvatar(userId: string, imageUri: string, mimeType?: 
 
     const { error: updateError } = await supabase
       .from("profiles")
-      .update({
+      .upsert({
+        id: userId,
         avatar_url: avatarUrl,
         updated_at: new Date().toISOString(),
-      })
-      .eq("id", userId);
+      });
 
     if (updateError) {
       return {

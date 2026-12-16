@@ -25,7 +25,7 @@ export default function Splash() {
         </View>
         <Text style={styles.name}>CookEasy AI</Text>
         <Text style={styles.tagline}>
-          Cook smarter. Waste less. Eat better.
+          Trợ lý nấu ăn từ nguyên liệu có sẵn
         </Text>
       </View>
       <ActivityIndicator color={colors.primary} />
